@@ -1,0 +1,292 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Productos
+
+@{
+    ViewBag.Title = "Actualizar Producto";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="max-w-6xl mx-auto pt-8 pb-12 px-4 font-sans">
+    <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100">
+
+        @* --- HEADER --- *@
+        <div class="bg-primary p-8 lg:p-10 flex items-center justify-between">
+            <div class="flex items-center gap-6">
+                <div class="size-16 bg-white/10 rounded-[1.5rem] flex items-center justify-center border border-white/20">
+                    <span class="material-symbols-outlined text-white text-4xl">edit_square</span>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Editar Producto</h2>
+                    <p class="text-white/70 text-xs font-bold uppercase tracking-[0.3em]">ID Referencia: @Model.ProductoID</p>
+                </div>
+            </div>
+
+            @if (Model.Stock < 5)
+            {
+                <div class="hidden md:flex px-4 py-2 bg-red-500/20 border border-red-500/30 rounded-xl items-center gap-2 backdrop-blur-sm">
+                    <span class="material-symbols-outlined text-red-200 text-sm animate-pulse">priority_high</span>
+                    <span class="text-[9px] font-black text-red-100 uppercase tracking-widest">Stock Crítico</span>
+                </div>
+            }
+        </div>
+
+        @using (Html.BeginForm("Edit", "Productos", FormMethod.Post, new { id = "formProducto", @class = "p-8 lg:p-12" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.ProductoID)
+            <input type="hidden" name="Activo" value="true" />
+
+            if (!ViewData.ModelState.IsValid && ViewData.ModelState[""] != null)
+            {
+                <div class="mb-10 p-6 bg-red-50 border-l-8 border-red-500 rounded-2xl text-red-700 animate-in fade-in slide-in-from-top-4 duration-500">
+                    <h4 class="font-black text-sm uppercase flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">warning</span> Atención:
+                    </h4>
+                    @Html.ValidationSummary(true, "", new { @class = "text-xs font-bold list-none mt-1" })
+                </div>
+            }
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+                @* --- SECCIÓN MULTIMEDIA --- *@
+                <div class="lg:col-span-4 space-y-6">
+                    <h3 class="text-[11px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">image</span> Vista Previa
+                    </h3>
+
+                    @* Contenedor de Imagen con Zoom *@
+                    <div id="containerPreview" class="relative aspect-square bg-gray-50 rounded-[2.5rem] border-2 border-dashed border-gray-200 flex items-center justify-center overflow-hidden group cursor-zoom-in transition-all hover:border-primary/50 shadow-inner">
+                        <img id="imgPreview" src="@(string.IsNullOrEmpty(Model.ImagenUrl) ? "#" : Model.ImagenUrl)"
+                             class="@(string.IsNullOrEmpty(Model.ImagenUrl) ? "hidden" : "") w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+
+                        @* Botón para limpiar *@
+                        <button type="button" id="btnRemoveImage" class="@(string.IsNullOrEmpty(Model.ImagenUrl) ? "hidden" : "") absolute top-4 right-4 bg-red-500 text-white rounded-full p-2 shadow-lg hover:bg-red-600 transition-all z-10 active:scale-90">
+                            <span class="material-symbols-outlined text-sm">close</span>
+                        </button>
+
+                        @* Overlay Zoom *@
+                        <div id="overlayZoom" class="@(string.IsNullOrEmpty(Model.ImagenUrl) ? "hidden" : "flex") absolute inset-0 bg-primary/20 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="bg-white text-primary px-4 py-2 rounded-full font-black text-[10px] uppercase tracking-widest shadow-xl">Click para ampliar</span>
+                        </div>
+
+                        <div id="imgPlaceholder" class="@(!string.IsNullOrEmpty(Model.ImagenUrl) ? "hidden" : "") text-center text-gray-400 p-6">
+                            <span class="material-symbols-outlined text-6xl mb-2">link_off</span>
+                            <p class="text-[10px] font-black uppercase tracking-widest">URL de imagen no válida</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">URL de la Imagen</label>
+                        <div class="relative group">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl group-focus-within:text-primary transition-colors">link</span>
+                            @Html.EditorFor(model => model.ImagenUrl, new { htmlAttributes = new { @class = "w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 font-bold text-xs focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all", placeholder = "Ej: https://tusitio.com/imagen.jpg", id = "ImagenUrl" } })
+                        </div>
+                    </div>
+                </div>
+
+                @* --- SECCIÓN DATOS --- *@
+                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="md:col-span-2">
+                        <h3 class="text-[11px] font-black text-primary uppercase tracking-widest flex items-center gap-2 border-b border-gray-100 pb-2">
+                            <span class="material-symbols-outlined text-sm">edit_note</span> Datos Generales
+                        </h3>
+                    </div>
+
+                    @* Nombre *@
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Nombre Comercial</label>
+                        <div class="relative group">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl group-focus-within:text-primary transition-colors">label</span>
+                            @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all", placeholder = "Ej: Crema Hidratante Facial Noche" } })
+                        </div>
+                        <div class="ml-2">@Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-red-600 font-bold text-[10px] uppercase" })</div>
+                    </div>
+
+                    @* Marca *@
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Marca</label>
+                        <div class="relative group">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl group-focus-within:text-primary transition-colors">verified_user</span>
+                            @Html.EditorFor(model => model.Marca, new { htmlAttributes = new { @class = "w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all", placeholder = "Ej: Natura, Nivea, Avon..." } })
+                        </div>
+                    </div>
+
+                    @* Categoría *@
+                    <div class="flex flex-col gap-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Categoría</label>
+                        <div class="relative">
+                            @Html.DropDownList("CategoriaID", null, "SELECCIONAR CATEGORÍA...", htmlAttributes: new { @class = "select2-basic w-full" })
+                        </div>
+                        <div class="ml-2">@Html.ValidationMessageFor(model => model.CategoriaID, "", new { @class = "text-red-600 font-bold text-[10px] uppercase" })</div>
+                    </div>
+
+                    @* Precios y Stock *@
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col gap-2">
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Precio ($)</label>
+                            <div class="relative group">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-black text-gray-400 group-focus-within:text-primary transition-colors">$</span>
+                                <input type="number" name="Precio" id="Precio" step="0.01" min="0"
+                                       class="w-full pl-10 pr-5 py-4 rounded-2xl border border-gray-200 font-black text-sm focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
+                                       value="@Model.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                       placeholder="0.00" />
+                            </div>
+                            <div class="ml-2">@Html.ValidationMessageFor(model => model.Precio, "", new { @class = "text-red-600 font-bold text-[10px] uppercase" })</div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Stock</label>
+                            <div class="relative group">
+                                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl group-focus-within:text-primary transition-colors">shelves</span>
+                                @Html.EditorFor(model => model.Stock, new { htmlAttributes = new { @class = "w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 font-black text-sm focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all", type = "number", min = "0", placeholder = "Cantidad" } })
+                            </div>
+                            <div class="ml-2">@Html.ValidationMessageFor(model => model.Stock, "", new { @class = "text-red-600 font-bold text-[10px] uppercase" })</div>
+                        </div>
+                    </div>
+
+                    @* Descripción *@
+                    <div class="md:col-span-2 flex flex-col gap-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Descripción</label>
+                        <div class="relative group">
+                            <span class="material-symbols-outlined absolute left-4 top-6 text-gray-400 text-xl group-focus-within:text-primary transition-colors">description</span>
+                            @Html.TextAreaFor(model => model.Descripcion, new { @class = "w-full pl-12 pr-5 py-4 rounded-2xl border border-gray-200 font-medium text-sm min-h-[120px] focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all", placeholder = "Describe las características..." })
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* --- ACCIONES --- *@
+            <div class="mt-16 pt-10 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-8">
+                <a href="@Url.Action("Index")" class="flex items-center gap-2 text-gray-400 hover:text-primary transition-all font-black text-[10px] uppercase tracking-[0.2em] no-underline">
+                    <span class="material-symbols-outlined text-lg">west</span> Descartar Cambios
+                </a>
+
+                <button type="submit" class="w-full sm:w-auto px-16 py-5 bg-primary hover:opacity-90 text-white font-black rounded-2xl text-[11px] uppercase tracking-[0.3em] shadow-xl transition-all hover:-translate-y-1 flex items-center justify-center gap-3">
+                    Actualizar Producto
+                    <span class="material-symbols-outlined text-sm font-bold">save</span>
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+@* --- MODAL DE IMAGEN CORREGIDO --- *@
+<div id="imageModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 md:p-10 transition-all">
+    <div class="absolute inset-0 bg-black/95 backdrop-blur-md cursor-pointer" id="closeModalArea"></div>
+    <div class="relative w-full h-full flex flex-col items-center justify-center animate-in zoom-in duration-300">
+        <button id="closeModalBtn" class="absolute top-4 right-4 md:top-8 md:right-8 flex items-center gap-2 bg-white/10 hover:bg-red-500/20 px-4 py-2 rounded-full border border-white/20 text-white transition-all group z-[110]">
+            <span class="text-[10px] font-black uppercase tracking-[0.2em]">Cerrar</span>
+            <span class="material-symbols-outlined text-xl">close</span>
+        </button>
+        <img id="modalImg" src="" class="max-w-[95vw] max-h-[85vh] md:max-h-[80vh] rounded-2xl shadow-2xl object-contain border border-white/10" />
+    </div>
+</div>
+
+<style>
+    input::placeholder, textarea::placeholder {
+        color: #d1d5db !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+    }
+
+    /* Mover la X de Select2 al lado derecho */
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        position: absolute !important;
+        right: 40px !important; /* Ajusta según el tamaño de la flecha */
+        top: 40% !important;
+        transform: translateY(-50%) !important;
+        margin-right: 0 !important;
+        float: none !important;
+        z-index: 1;
+        color: #ef4444 !important; /* Color rojo opcional para la X */
+        font-size: 1.2rem !important;
+    }
+
+    /* Evitar que el texto se encime con la X cuando esté presente */
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding-right: 60px !important;
+    }
+
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @Scripts.Render("~/bundles/jqueryval")
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.select2-basic').select2({ placeholder: "BUSCAR CATEGORÍA...", allowClear: true });
+
+            const $urlInput = $("#ImagenUrl");
+            const $imgPreview = $("#imgPreview");
+            const $imgPlaceholder = $("#imgPlaceholder");
+            const $btnRemove = $("#btnRemoveImage");
+            const $overlayZoom = $("#overlayZoom");
+            const $modal = $("#imageModal");
+            const $modalImg = $("#modalImg");
+
+            function updatePreview(url) {
+                if (url && url.length > 5) {
+                    $imgPreview.attr('src', url).on('load', function () {
+                        $(this).removeClass('hidden');
+                        $imgPlaceholder.addClass('hidden');
+                        $btnRemove.removeClass('hidden');
+                        $overlayZoom.addClass('flex').removeClass('hidden');
+                    }).on('error', function () {
+                        resetPreview();
+                    });
+                } else {
+                    resetPreview();
+                }
+            }
+
+            function resetPreview() {
+                $imgPreview.addClass('hidden').attr('src', '#');
+                $imgPlaceholder.removeClass('hidden');
+                $btnRemove.addClass('hidden');
+                $overlayZoom.addClass('hidden').removeClass('flex');
+            }
+
+            $("#containerPreview").on('click', function (e) {
+                const src = $imgPreview.attr('src');
+                if (src !== '#' && !$(e.target).closest('#btnRemoveImage').length) {
+                    $modalImg.attr('src', src);
+                    $modal.removeClass('hidden').addClass('flex');
+                    $('body').addClass('overflow-hidden');
+                }
+            });
+
+            $("#closeModalBtn, #closeModalArea").on('click', function () {
+                $modal.addClass('hidden').removeClass('flex');
+                $('body').removeClass('overflow-hidden');
+            });
+
+            $urlInput.on('input blur', function () {
+                updatePreview($(this).val().trim());
+            });
+
+            $btnRemove.on('click', function (e) {
+                e.stopPropagation();
+                $urlInput.val('');
+                resetPreview();
+            });
+
+            // Evitar signos negativos en stock/precio
+            $('.custom-number-input, #Precio').on('keydown', function (e) {
+                if (e.key === '-' || e.key === 'e') e.preventDefault();
+            });
+
+            // Validación de números para permitir puntos/comas según el locale del script
+            $.validator.methods.number = function (value, element) {
+                return this.optional(element) || /^-?(?:\d+|\d{1,3}(?:[\s\.,]\d{3})+)(?:[\.,]\d+)?$/.test(value);
+            }
+
+            updatePreview($urlInput.val());
+        });
+    </script>
+}

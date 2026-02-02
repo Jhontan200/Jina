@@ -1,0 +1,168 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.LoginViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso Administrativo | Jina Belleza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#be185d",
+                        "primary-dark": "#9d174d",
+                        "sidebar-burgundy": "#561C24",
+                        "accent-cream": "#C7B7A3",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-white h-screen flex flex-col lg:flex-row overflow-hidden">
+
+    <div class="relative hidden lg:flex lg:w-1/2 bg-sidebar-burgundy h-full flex-col items-center justify-center p-12 text-center overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+            <div class="absolute -top-[10%] -right-[10%] size-[600px] bg-primary opacity-20 rounded-full blur-[100px]"></div>
+            <div class="absolute bottom-[10%] left-[10%] size-[500px] bg-accent-cream opacity-10 rounded-full blur-[100px]"></div>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center max-w-lg">
+            <div class="mb-8">
+                <img src="@Url.Content("~/Content/Images/Logo_Jina.png")"
+                     alt="Logo Jina"
+                     class="h-40 w-auto object-contain drop-shadow-2xl"
+                     onerror="this.parentElement.innerHTML='<span class=\'material-symbols-outlined text-white text-[80px]\'>spa</span>'" />
+            </div>
+
+            <h2 class="text-4xl font-bold text-white mb-4">Gestión Integral de Datos</h2>
+            <p class="text-white/70 text-lg leading-relaxed font-medium">
+                Control total y supervisión segura de su sistema.
+            </p>
+        </div>
+
+        <div class="absolute bottom-8 text-accent-cream/40 text-xs font-medium tracking-widest uppercase">
+            © 2026 Jina Belleza Systems
+        </div>
+    </div>
+
+    <div class="w-full lg:w-1/2 bg-[#faf7f2] h-full flex flex-col items-center justify-center p-6 sm:p-12 relative overflow-y-auto">
+
+        <div class="lg:hidden flex flex-col items-center mb-10">
+            <span class="material-symbols-outlined text-sidebar-burgundy text-[64px] mb-2">spa</span>
+            <h1 class="text-sidebar-burgundy text-2xl font-extrabold tracking-tight">Jina Belleza</h1>
+        </div>
+
+        <div class="w-full max-w-[440px]">
+            <div class="mb-10 text-center lg:text-left">
+                <h2 class="text-3xl font-bold text-sidebar-burgundy mb-3">Iniciar Sesión</h2>
+                <p class="text-primary font-medium text-base">Autenticación requerida para acceso administrativo.</p>
+            </div>
+
+            @* --- NUEVO BLOQUE DE ALERTA PARA ACCESO POR URL --- *@
+            @if (TempData["MensajeError"] != null)
+            {
+                <div class="mb-6 flex items-center gap-3 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-r-xl shadow-sm">
+                    <span class="material-symbols-outlined text-amber-600 animate-pulse">lock_person</span>
+                    <div class="flex flex-col">
+                        <span class="text-amber-800 font-bold text-xs uppercase tracking-tight">Seguridad del Sistema</span>
+                        <span class="text-amber-700 text-sm">@TempData["MensajeError"]</span>
+                    </div>
+                </div>
+            }
+
+            @using (Html.BeginForm("Index", "Login", FormMethod.Post, new { @class = "flex flex-col gap-6" }))
+            {
+                @Html.AntiForgeryToken()
+
+                if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="p-4 bg-rose-50 border-l-4 border-primary rounded-r-xl">
+                        <div class="flex items-center gap-2 text-primary text-xs font-bold uppercase">
+                            <span class="material-symbols-outlined text-sm">warning</span>
+                            @Html.ValidationSummary(true, "")
+                        </div>
+                    </div>
+                }
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-sidebar-burgundy uppercase tracking-wider ml-1">Usuario / Email</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <span class="material-symbols-outlined text-accent-cream text-[20px] group-focus-within:text-primary transition-colors">account_circle</span>
+                        </div>
+                        @Html.TextBoxFor(m => m.Username, new
+                        {
+                            @class = "block w-full py-4 pl-11 pr-4 text-sm text-slate-700 bg-white border border-accent-cream/50 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none",
+                            placeholder = "usuario@jina.com",
+                            required = "required"
+                        })
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-sidebar-burgundy uppercase tracking-wider ml-1">Contraseña</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <span class="material-symbols-outlined text-accent-cream text-[20px] group-focus-within:text-primary transition-colors">lock</span>
+                        </div>
+
+                        @Html.PasswordFor(m => m.Password, new
+                        {
+                            @class = "block w-full py-4 pl-11 pr-12 text-sm text-slate-700 bg-white border border-accent-cream/50 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none",
+                            placeholder = "••••••••",
+                            required = "required",
+                            id = "txtPassword"
+                        })
+
+                        <button type="button" onclick="togglePassword()" class="absolute inset-y-0 right-0 flex items-center pr-4 text-accent-cream hover:text-primary transition-colors focus:outline-none">
+                            <span id="eyeIcon" class="material-symbols-outlined text-[20px]">visibility</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button class="mt-4 w-full flex items-center justify-center gap-2 py-4 px-6 bg-primary hover:bg-primary-dark text-white font-bold text-base rounded-xl shadow-lg shadow-primary/20 transition-all duration-200 transform active:scale-[0.98]" type="submit">
+                    <span>Ingresar al Panel</span>
+                    <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                </button>
+            }
+
+            <div class="mt-12 text-center border-t border-accent-cream/30 pt-6">
+                <p class="text-xs text-accent-cream font-medium">Área Restringida. Solo personal autorizado.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordField = document.getElementById("txtPassword");
+            const eyeIcon = document.getElementById("eyeIcon");
+
+            if (passwordField.type === "password") {
+                passwordField.type = "text";
+                eyeIcon.innerText = "visibility_off";
+            } else {
+                passwordField.type = "password";
+                eyeIcon.innerText = "visibility";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+﻿@using Modo_Administrador_Sistema_Belleza.Models
+@using System.Globalization
+@{
+    ViewBag.Title = "DashBoard - Jina Belleza";
+    var cultureEsp = new CultureInfo("es-ES");
+}
+
+<style>
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-in {
+        animation: fadeInUp 0.5s ease-out forwards;
+        opacity: 0;
+    }
+
+    .delay-1 {
+        animation-delay: 0.1s;
+    }
+
+    .delay-2 {
+        animation-delay: 0.2s;
+    }
+
+    .delay-3 {
+        animation-delay: 0.3s;
+    }
+</style>
+
+<div class="min-h-screen bg-[#FDFCFB] dark:bg-background-dark font-display pb-12">
+
+    @* --- ENCABEZADO --- *@
+    <div class="px-8 pt-10 animate-in">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="h-[2px] w-8 bg-primary"></div>
+            <p class="text-[11px] text-primary font-black uppercase tracking-[0.4em]">Panel de Control</p>
+        </div>
+        <h2 class="text-5xl font-extrabold text-[#3d2b2b] dark:text-text-cream tracking-tighter uppercase leading-none">
+            Dash<span class="text-primary italic">Board</span>
+        </h2>
+    </div>
+
+    <div class="p-6 lg:p-8 space-y-10">
+
+        @* --- TARJETAS DE INDICADORES --- *@
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @* Categorías *@
+            <div class="animate-in delay-1 bg-sidebar-dark dark:bg-primary p-8 rounded-[2.5rem] text-white shadow-xl transition-all hover:scale-[1.02]">
+                <p class="text-[10px] font-black uppercase tracking-[0.2em] opacity-60 mb-4">Categorías</p>
+                <div class="flex items-end justify-between">
+                    <h3 class="text-5xl font-black italic tracking-tighter">@ViewBag.TotalCategorias</h3>
+                    <span class="material-symbols-outlined text-3xl opacity-30">category</span>
+                </div>
+            </div>
+
+            @* Clientes *@
+            <div class="animate-in delay-1 bg-white dark:bg-sidebar-dark p-8 rounded-[2.5rem] shadow-lg border border-gray-100 dark:border-white/5 transition-all hover:scale-[1.02]">
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Clientes</p>
+                <div class="flex items-end justify-between text-sidebar-dark dark:text-text-cream">
+                    <h3 class="text-4xl font-black italic tracking-tighter">@ViewBag.TotalClientes</h3>
+                    <span class="material-symbols-outlined text-primary text-3xl">group</span>
+                </div>
+            </div>
+
+            @* Productos *@
+            <div class="animate-in delay-2 bg-white dark:bg-sidebar-dark p-8 rounded-[2.5rem] shadow-lg border border-gray-100 dark:border-white/5 transition-all hover:scale-[1.02]">
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Productos</p>
+                <div class="flex items-end justify-between text-sidebar-dark dark:text-text-cream">
+                    <h3 class="text-4xl font-black italic tracking-tighter">@ViewBag.TotalProductos</h3>
+                    <span class="material-symbols-outlined text-primary text-3xl">inventory_2</span>
+                </div>
+            </div>
+
+            @* Órdenes *@
+            <div class="animate-in delay-2 bg-white dark:bg-sidebar-dark p-8 rounded-[2.5rem] shadow-lg border border-gray-100 dark:border-white/5 transition-all hover:scale-[1.02]">
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Finalizados</p>
+                <div class="flex items-end justify-between text-sidebar-dark dark:text-text-cream">
+                    <h3 class="text-4xl font-black italic tracking-tighter">@ViewBag.OrdenesProcesadas</h3>
+                    <span class="material-symbols-outlined text-primary text-3xl">assignment_turned_in</span>
+                </div>
+            </div>
+        </section>
+
+        @* --- SECCIÓN DE TABLAS Y LISTAS --- *@
+        <div class="flex flex-col xl:flex-row gap-8">
+
+            @* REABASTECIMIENTO *@
+            <section class="flex-[3] animate-in delay-3 bg-white dark:bg-sidebar-dark rounded-[3rem] border border-gray-100 dark:border-white/5 overflow-hidden shadow-2xl shadow-black/[0.02]">
+                <div class="p-8 flex justify-between items-center border-b border-gray-50 dark:border-white/5 bg-gray-50/30">
+                    <div class="flex items-center gap-4">
+                        <div class="size-10 rounded-xl bg-red-50 dark:bg-red-500/10 flex items-center justify-center text-red-600">
+                            <span class="material-symbols-outlined font-bold">warning</span>
+                        </div>
+                        <h3 class="text-xs font-black uppercase tracking-[0.2em] text-sidebar-dark dark:text-text-cream">Stock Crítico</h3>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] text-gray-400 uppercase tracking-[0.2em] bg-gray-50/50 dark:bg-white/5">
+                                <th class="px-8 py-4">Producto</th>
+                                <th class="px-8 py-4 text-right">Cant.</th>
+                                <th class="px-8 py-4 text-center">Ver</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 dark:divide-white/5">
+                            @foreach (var prod in (IEnumerable<Modo_Administrador_Sistema_Belleza.Models.Productos>)ViewBag.StockCritico)
+                            {
+                                <tr class="group hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-all cursor-pointer" onclick="location.href='@Url.Action("Details", "Productos", new { id = prod.ProductoID })'">
+                                    <td class="px-8 py-6">
+                                        <div class="flex flex-col">
+                                            <span class="text-sm font-black text-sidebar-dark dark:text-text-cream uppercase tracking-tight">@prod.Nombre</span>
+                                            <span class="text-[9px] text-gray-400 font-bold uppercase">@prod.Marca</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-8 py-6 text-right">
+                                        <span class="text-[11px] font-black @(prod.Stock <= 2 ? "text-red-500" : "text-orange-500")">
+                                            @prod.Stock
+                                        </span>
+                                    </td>
+                                    <td class="px-8 py-6 text-center">
+                                        <a href="@Url.Action("Details", "Productos", new { id = prod.ProductoID })"
+                                           class="inline-flex items-center justify-center size-8 rounded-lg border border-gray-200 dark:border-white/10 text-gray-400 group-hover:text-primary group-hover:border-primary transition-all">
+                                            <span class="material-symbols-outlined text-base">visibility</span>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            @* GESTIÓN DE USUARIOS RECIENTES *@
+            <section class="flex-1 animate-in delay-3 bg-white dark:bg-sidebar-dark rounded-[3rem] border border-gray-100 dark:border-white/5 p-8 shadow-2xl shadow-black/[0.02]">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-xs font-black uppercase tracking-[0.2em] text-primary italic">Últimos Clientes</h3>
+                    <span class="material-symbols-outlined text-primary bg-primary/10 p-2 rounded-xl">person_search</span>
+                </div>
+
+                <div class="space-y-4">
+                    @foreach (var cliente in (IEnumerable<Modo_Administrador_Sistema_Belleza.Models.Usuarios>)ViewBag.UltimosClientes)
+                    {
+                        var datos = cliente.Datos_Personales.FirstOrDefault();
+                        <a href="@Url.Action("Details", "GestionUsuarios", new { id = cliente.UsuarioID })"
+                           class="group flex items-center gap-4 p-4 rounded-[2rem] bg-gray-50/50 dark:bg-white/[0.02] hover:bg-white dark:hover:bg-white/5 transition-all shadow-sm border border-transparent hover:border-primary/20">
+
+                            <div class="size-11 rounded-2xl bg-primary text-white flex items-center justify-center text-lg font-black italic shadow-lg shadow-primary/20 group-hover:rotate-6 transition-transform">
+                                @(datos != null && !string.IsNullOrEmpty(datos.Nombres) ? datos.Nombres.Substring(0, 1) : "U")
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <p class="text-[11px] font-black uppercase text-sidebar-dark dark:text-text-cream truncate tracking-tight">
+                                    @(datos != null ? $"{datos.Nombres} {datos.ApellidoPaterno}" : cliente.Correo)
+                                </p>
+                            </div>
+
+                            <span class="material-symbols-outlined text-gray-300 group-hover:text-primary transition-colors text-sm">chevron_right</span>
+                        </a>
+                    }
+                </div>
+
+                <a href="@Url.Action("Index", "GestionUsuarios")" class="block w-full mt-8 py-4 border border-dashed border-gray-200 dark:border-white/10 rounded-2xl text-[9px] font-black uppercase text-center text-gray-400 hover:text-primary hover:border-primary transition-all">
+                    Ver todos los usuarios
+                </a>
+            </section>
+
+        </div>
+    </div>
+</div>

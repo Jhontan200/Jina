@@ -1,0 +1,247 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Municipios
+
+@{
+    ViewBag.Title = "Registrar Municipio";
+}
+
+<style>
+    /* Animación de vibración para errores */
+    .shake-error {
+        animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @@keyframes shake {
+        10%, 90% {
+            transform: translate3d(-1px, 0, 0);
+        }
+
+        20%, 80% {
+            transform: translate3d(2px, 0, 0);
+        }
+
+        30%, 50%, 70% {
+            transform: translate3d(-4px, 0, 0);
+        }
+
+        40%, 60% {
+            transform: translate3d(4px, 0, 0);
+        }
+    }
+
+    /* Transición suave para mensajes de error */
+    .error-appear {
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="max-w-2xl mx-auto pt-10 font-display">
+    <div class="bg-white dark:bg-background-dark rounded-3xl border border-card-accent/30 shadow-2xl overflow-hidden">
+
+        @* Encabezado *@
+        <div class="bg-primary p-8 flex items-center gap-5">
+            <div class="p-3 bg-white/10 backdrop-blur-md rounded-2xl">
+                <span class="material-symbols-outlined text-text-cream text-3xl">add_location_alt</span>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-text-cream uppercase tracking-tight">Nuevo Municipio</h2>
+                <p class="text-text-cream/70 text-[11px] font-bold uppercase tracking-widest mt-1">Configuración Territorial</p>
+            </div>
+        </div>
+
+        @* --- ALERTAS DE ERROR DEL SERVIDOR (POST-BACK) --- *@
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="mx-10 mt-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-center gap-3 animate-pulse">
+                <span class="material-symbols-outlined text-red-600">warning</span>
+                <div>
+                    <h4 class="text-red-800 text-[11px] font-black uppercase">Error de Registro</h4>
+                    <span class="text-red-600 text-[10px] font-bold">@Html.ValidationMessage("Nombre")</span>
+                </div>
+            </div>
+        }
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.Hidden("Activo", true)
+
+            <div class="p-10 space-y-8">
+                <div class="grid grid-cols-1 gap-8">
+
+                    @* 1. SELECTOR DE DEPARTAMENTO *@
+                    <div class="flex flex-col gap-2">
+                        @Html.LabelFor(model => model.DepartamentoID, "1. Departamento de Origen", new { @class = "text-[11px] font-black text-primary dark:text-card-accent uppercase tracking-widest ml-1" })
+
+                        <div class="relative group" id="shake-dept">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors z-10">map</span>
+
+                            @Html.DropDownListFor(model => model.DepartamentoID, (SelectList)ViewBag.DeptoList, "SELECCIONE UN DEPARTAMENTO", new
+                            {
+                                @class = "w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-sidebar-dark/20 border border-card-accent/20 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-bold text-sm uppercase dark:text-text-cream shadow-sm",
+                                id = "deptSelect"
+                            })
+                        </div>
+                        <span id="error-dept" class="hidden text-red-500 text-[10px] font-bold mt-1 ml-1 flex items-center gap-1 error-appear">
+                            <span class="material-symbols-outlined text-xs">error</span> Debe seleccionar un departamento de origen.
+                        </span>
+                    </div>
+
+                    @* 2. NOMBRE DEL MUNICIPIO *@
+                    <div class="flex flex-col gap-2">
+                        @Html.LabelFor(model => model.Nombre, "2. Nombre del Municipio", new { @class = "text-[11px] font-black text-primary dark:text-card-accent uppercase tracking-widest ml-1" })
+
+                        <div class="relative group" id="shake-name">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors z-10">location_city</span>
+
+                            @Html.EditorFor(model => model.Nombre, new
+                            {
+                                htmlAttributes = new
+                                {
+                                    @class = "input-no-numbers w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-sidebar-dark/20 border border-card-accent/20 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-bold text-sm uppercase",
+                                    placeholder = "Ej. Montero, Warnes...",
+                                    id = "nameInput",
+                                    autocomplete = "off"
+                                }
+                            })
+                        </div>
+
+                        @* Error de campo vacío *@
+                        <span id="error-name" class="hidden text-red-500 text-[10px] font-bold mt-1 ml-1 flex items-center gap-1 error-appear">
+                            <span class="material-symbols-outlined text-xs">error</span> El nombre del municipio es requerido.
+                        </span>
+
+                        @* Error de duplicado (AJAX) *@
+                        <span id="error-duplicate" class="hidden text-amber-600 text-[10px] font-bold mt-1 ml-1 flex items-center gap-1 error-appear">
+                            <span class="material-symbols-outlined text-xs">warning</span> ESTE MUNICIPIO YA EXISTE EN EL DEPARTAMENTO SELECCIONADO.
+                        </span>
+                    </div>
+
+                </div>
+
+                @* Acciones *@
+                <div class="mt-12 pt-8 border-t border-gray-100 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <a href="@Url.Action("Index")" class="flex items-center gap-2 text-gray-400 hover:text-primary transition-colors font-bold text-[10px] uppercase tracking-widest no-underline group">
+                        <span class="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">arrow_back</span> Volver al Listado
+                    </a>
+                    <button type="submit" id="btnSubmit" class="w-full sm:w-auto px-10 py-4 bg-primary hover:bg-sidebar-dark text-white rounded-2xl font-black shadow-xl shadow-primary/30 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3 tracking-tighter text-sm">
+                        <span class="material-symbols-outlined text-xl">check_circle</span> Confirmar Registro
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.querySelector('form');
+            const deptSelect = document.getElementById('deptSelect');
+            const nameInput = document.getElementById('nameInput');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const errorDuplicate = document.getElementById('error-duplicate');
+            const inputsNoNumbers = document.querySelectorAll('.input-no-numbers');
+
+            let typingTimer;
+            const doneTypingInterval = 500; // Espera 500ms tras dejar de escribir
+
+            // --- 1. BLOQUEO DE NÚMEROS Y FORMATEO ---
+            inputsNoNumbers.forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (/[0-9]/.test(e.key)) e.preventDefault();
+                });
+                input.addEventListener('input', function () {
+                    this.value = this.value.replace(/[0-9]/g, '').toUpperCase();
+                });
+            });
+
+            // --- 2. VALIDACIÓN EN TIEMPO REAL (AJAX) ---
+            function verificarDuplicado() {
+                const nombre = nameInput.value.trim();
+                const deptoId = deptSelect.value;
+
+                if (nombre.length >= 3 && deptoId) {
+                    clearTimeout(typingTimer);
+                    typingTimer = setTimeout(() => {
+                        const url = '@Url.Action("IsNombreDisponible", "Municipios")';
+                        fetch(`${url}?Nombre=${encodeURIComponent(nombre)}&DepartamentoID=${deptoId}`)
+                            .then(response => response.json())
+                            .then(isDisponible => {
+                                if (!isDisponible) {
+                                    errorDuplicate.classList.remove('hidden');
+                                    nameInput.classList.add('border-amber-500', 'bg-amber-50/20');
+                                    btnSubmit.disabled = true;
+                                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                                } else {
+                                    errorDuplicate.classList.add('hidden');
+                                    nameInput.classList.remove('border-amber-500', 'bg-amber-50/20');
+                                    btnSubmit.disabled = false;
+                                    btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+                                }
+                            });
+                    }, doneTypingInterval);
+                } else {
+                    errorDuplicate.classList.add('hidden');
+                }
+            }
+
+            nameInput.addEventListener('input', verificarDuplicado);
+            deptSelect.addEventListener('change', verificarDuplicado);
+
+            // --- 3. LÓGICA DE ENVÍO (VALIDACIÓN FINAL) ---
+            form.addEventListener('submit', function (e) {
+                let isValid = true;
+
+                if (!deptSelect.value) {
+                    isValid = false;
+                    showFieldError('shake-dept', 'error-dept', deptSelect);
+                }
+
+                if (!nameInput.value.trim()) {
+                    isValid = false;
+                    showFieldError('shake-name', 'error-name', nameInput);
+                }
+
+                if (!isValid || btnSubmit.disabled) {
+                    e.preventDefault();
+                    if (navigator.vibrate) navigator.vibrate(100);
+                }
+            });
+
+            function showFieldError(shakeId, errorId, inputEl) {
+                const shakeTarget = document.getElementById(shakeId);
+                const errorMsg = document.getElementById(errorId);
+                shakeTarget.classList.remove('shake-error');
+                void shakeTarget.offsetWidth;
+                shakeTarget.classList.add('shake-error');
+                errorMsg.classList.remove('hidden');
+                inputEl.classList.add('border-red-500');
+            }
+
+            function hideFieldError(errorId, inputEl) {
+                const err = document.getElementById(errorId);
+                if (err) err.classList.add('hidden');
+                inputEl.classList.remove('border-red-500');
+            }
+
+            deptSelect.addEventListener('change', () => hideFieldError('error-dept', deptSelect));
+            nameInput.addEventListener('input', () => {
+                if (nameInput.value.trim() !== "") hideFieldError('error-name', nameInput);
+            });
+        });
+    </script>
+}

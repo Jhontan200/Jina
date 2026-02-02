@@ -1,0 +1,322 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Localidades
+
+@{
+    ViewBag.Title = "Editar Localidad";
+    var municipioActual = ((List<Modo_Administrador_Sistema_Belleza.Models.Municipios>)ViewBag.MunicipiosData)
+                          .FirstOrDefault(m => m.MunicipioID == Model.MunicipioID)?.Nombre ?? "";
+}
+
+<style>
+    /* Animación de vibración para errores */
+    .shake-error {
+        animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @@keyframes shake {
+        10%, 90% {
+            transform: translate3d(-1px, 0, 0);
+        }
+
+        20%, 80% {
+            transform: translate3d(2px, 0, 0);
+        }
+
+        30%, 50%, 70% {
+            transform: translate3d(-4px, 0, 0);
+        }
+
+        40%, 60% {
+            transform: translate3d(4px, 0, 0);
+        }
+    }
+
+    .error-appear {
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="max-w-2xl mx-auto pt-10 pb-20 font-display animate-fade-in">
+    <div class="bg-white dark:bg-background-dark rounded-[2.5rem] border border-card-accent/40 shadow-2xl overflow-hidden">
+
+        @* CABECERA *@
+        <div class="bg-primary p-8 flex items-center gap-6">
+            <div class="p-4 bg-white/10 rounded-[1.25rem] shadow-inner backdrop-blur-md border border-white/10">
+                <span class="material-symbols-outlined text-text-cream text-3xl">edit_location_alt</span>
+            </div>
+            <div>
+                <h2 class="text-2xl font-black text-text-cream uppercase tracking-tight leading-none">Editar Localidad</h2>
+                <p class="text-text-cream/60 text-[10px] font-bold uppercase tracking-[0.3em] mt-2">Ajuste de zona o barrio específico</p>
+            </div>
+        </div>
+
+        @* ALERTAS DEL SERVIDOR *@
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="mx-10 mt-6 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-xl flex items-center gap-3 animate-pulse">
+                <span class="material-symbols-outlined text-red-600">warning</span>
+                <div>
+                    <h4 class="text-red-800 text-[11px] font-black uppercase">Error de Validación</h4>
+                    <span class="text-red-600 text-[10px] font-bold">@Html.ValidationSummary(true, "")</span>
+                </div>
+            </div>
+        }
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.LocalidadID)
+            @Html.Hidden("Activo", true)
+
+            <div class="p-10 space-y-8">
+
+                @* 1. SELECTOR DE DEPARTAMENTO *@
+                <div class="flex flex-col gap-2.5">
+                    <label class="text-[11px] font-black text-slate-400 dark:text-card-accent uppercase tracking-[0.2em] ml-1">
+                        1. Filtrar por Departamento
+                    </label>
+                    <div class="relative group" id="shake-dept">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors z-10">map</span>
+                        @Html.DropDownList("DepartamentoID", (SelectList)ViewBag.DeptoList, "TODOS LOS DEPARTAMENTOS", new { @class = "w-full pl-12 pr-4 py-4 bg-slate-50 dark:bg-sidebar-dark/30 border border-slate-200 dark:border-card-accent/20 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-sm uppercase dark:text-text-cream shadow-sm", id = "deptSelect" })
+                    </div>
+                </div>
+
+                @* 2. BUSCADOR DE MUNICIPIO *@
+                <div class="flex flex-col gap-2.5 relative" id="muni-search-container">
+                    <label class="text-[11px] font-black text-slate-400 dark:text-card-accent uppercase tracking-[0.2em] ml-1">
+                        2. Municipio de Pertenencia
+                    </label>
+                    <div class="relative group flex items-center" id="shake-muni">
+                        <span class="material-symbols-outlined absolute left-4 text-gray-400 group-focus-within:text-primary transition-colors z-10">account_balance</span>
+                        <input type="text" id="muniSearchInput" autocomplete="off" value="@municipioActual" placeholder="Escriba para buscar..."
+                               class="w-full pl-12 pr-12 py-4 bg-slate-50 dark:bg-sidebar-dark/30 border border-slate-200 dark:border-card-accent/20 rounded-2xl outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all font-bold text-sm uppercase dark:text-text-cream shadow-sm">
+
+                        <button type="button" id="btnClearMuni" class="@(string.IsNullOrEmpty(municipioActual) ? "hidden" : "") absolute right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-all z-20">
+                            <span class="material-symbols-outlined text-xl">close</span>
+                        </button>
+                        @Html.HiddenFor(model => model.MunicipioID, new { id = "hfMunicipioID" })
+                    </div>
+
+                    <div id="error-muni" class="hidden text-red-500 text-[10px] font-bold mt-1 ml-1 flex items-center gap-1 error-appear">
+                        <span class="material-symbols-outlined text-xs">error</span> Debe seleccionar un municipio de la lista.
+                    </div>
+
+                    @* PANEL DE RESULTADOS *@
+                    <div id="muniResults" class="hidden absolute top-[105%] left-0 w-full bg-white dark:bg-background-dark border border-gray-100 dark:border-white/10 shadow-2xl rounded-2xl z-50 max-h-60 overflow-y-auto py-2">
+                        @foreach (var muni in (List<Modo_Administrador_Sistema_Belleza.Models.Municipios>)ViewBag.MunicipiosData)
+                        {
+                            <div class="muni-option px-6 py-3 hover:bg-primary/5 cursor-pointer flex items-center justify-between group transition-colors"
+                                 data-id="@muni.MunicipioID"
+                                 data-name="@muni.Nombre"
+                                 data-dept="@muni.DepartamentoID">
+                                <span class="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase group-hover:text-primary">@muni.Nombre</span>
+                                <span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 text-primary transition-opacity">check_circle</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* 3. NOMBRE DE LA LOCALIDAD *@
+                <div class="flex flex-col gap-2.5">
+                    <label class="text-[11px] font-black text-slate-400 dark:text-card-accent uppercase tracking-[0.2em] ml-1">
+                        3. Nombre de la Localidad / Barrio
+                    </label>
+                    <div class="relative group" id="shake-name">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors">location_on</span>
+                        @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "w-full pl-12 pr-4 py-4 rounded-2xl border border-slate-200 dark:border-card-accent/20 focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all dark:bg-sidebar-dark/30 dark:text-text-cream font-bold shadow-sm uppercase text-sm", placeholder = "Ej. BARRIO LOS PINOS...", id = "nameInput", autocomplete = "off" } })
+                    </div>
+
+                    <div id="error-name" class="hidden text-red-500 text-[10px] font-bold mt-1 ml-1 flex items-center gap-1 error-appear">
+                        <span class="material-symbols-outlined text-xs">error</span> El nombre es obligatorio.
+                    </div>
+
+                    @* Error de duplicado AJAX *@
+                    <div id="error-duplicate" class="hidden text-amber-600 text-[10px] font-bold mt-1 ml-1 flex items-center gap-1 error-appear">
+                        <span class="material-symbols-outlined text-xs">warning</span> ESTA LOCALIDAD YA EXISTE EN EL MUNICIPIO SELECCIONADO.
+                    </div>
+                </div>
+
+                @* ACCIONES *@
+                <div class="mt-12 pt-8 border-t border-slate-100 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <a href="@Url.Action("Index")" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-all font-black text-[10px] uppercase tracking-[0.2em] group no-underline">
+                        <span class="material-symbols-outlined text-xl group-hover:-translate-x-2 transition-transform">west</span> Volver al Listado
+                    </a>
+
+                    <button type="submit" id="btnSubmit" class="w-full sm:w-auto px-12 py-5 bg-primary hover:bg-sidebar-dark text-white rounded-2xl font-black shadow-2xl shadow-primary/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 tracking-widest text-xs uppercase group">
+                        <span class="material-symbols-outlined text-xl group-hover:rotate-12 transition-transform">cloud_sync</span> Guardar Cambios
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const muniSearchInput = document.getElementById('muniSearchInput');
+            const nameInput = document.getElementById('nameInput');
+            const hiddenField = document.getElementById('hfMunicipioID');
+            const resultsPanel = document.getElementById('muniResults');
+            const btnClear = document.getElementById('btnClearMuni');
+            const deptSelect = document.getElementById('deptSelect');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const errorDuplicate = document.getElementById('error-duplicate');
+            const form = document.querySelector('form');
+
+            let typingTimer;
+            const originalNombre = "@Model.Nombre".toUpperCase();
+            const originalMuniId = "@Model.MunicipioID";
+
+            // --- 1. LÓGICA DE LIMPIEZA ---
+            btnClear.addEventListener('click', function () {
+                muniSearchInput.value = '';
+                hiddenField.value = '';
+                this.classList.add('hidden');
+                resultsPanel.classList.add('hidden');
+                hideFieldError('error-muni', muniSearchInput);
+                verificarDuplicado();
+                muniSearchInput.focus();
+            });
+
+            // --- 2. BUSCADOR Y FILTRADO ---
+            muniSearchInput.addEventListener('input', function () {
+                const term = this.value.toLowerCase();
+                const selectedDept = deptSelect.value;
+
+                btnClear.classList.toggle('hidden', term.length === 0);
+                if (term === '') hiddenField.value = '';
+
+                let hasResults = false;
+                document.querySelectorAll('.muni-option').forEach(opt => {
+                    const matchesText = opt.dataset.name.toLowerCase().includes(term);
+                    const matchesDept = (selectedDept === "" || opt.dataset.dept === selectedDept);
+
+                    if (matchesText && matchesDept) {
+                        opt.style.display = 'flex';
+                        hasResults = true;
+                    } else {
+                        opt.style.display = 'none';
+                    }
+                });
+                resultsPanel.classList.toggle('hidden', !hasResults || term === '');
+            });
+
+            document.querySelectorAll('.muni-option').forEach(opt => {
+                opt.addEventListener('click', function () {
+                    muniSearchInput.value = this.dataset.name;
+                    hiddenField.value = this.dataset.id;
+                    resultsPanel.classList.add('hidden');
+                    btnClear.classList.remove('hidden');
+                    hideFieldError('error-muni', muniSearchInput);
+                    verificarDuplicado();
+                });
+            });
+
+            // --- 3. VALIDACIÓN AJAX DE DUPLICADOS (Adaptado para Edit) ---
+            function verificarDuplicado() {
+                const nombre = nameInput.value.trim().toUpperCase();
+                const muniId = hiddenField.value;
+
+                // Si es el mismo nombre y mismo municipio que ya tenía, no es duplicado
+                if (nombre === originalNombre && muniId === originalMuniId) {
+                    resetDuplicateError();
+                    return;
+                }
+
+                if (nombre.length >= 2 && muniId) {
+                    clearTimeout(typingTimer);
+                    typingTimer = setTimeout(() => {
+                        fetch(`@Url.Action("IsNombreDisponible", "Localidades")?Nombre=${encodeURIComponent(nombre)}&MunicipioID=${muniId}`)
+                            .then(res => res.json())
+                            .then(isDisponible => {
+                                if (!isDisponible) {
+                                    errorDuplicate.classList.remove('hidden');
+                                    nameInput.classList.add('border-amber-500', 'bg-amber-50/20');
+                                    btnSubmit.disabled = true;
+                                    btnSubmit.classList.add('opacity-50', 'cursor-not-allowed');
+                                } else {
+                                    resetDuplicateError();
+                                }
+                            });
+                    }, 500);
+                } else {
+                    resetDuplicateError();
+                }
+            }
+
+            function resetDuplicateError() {
+                errorDuplicate.classList.add('hidden');
+                nameInput.classList.remove('border-amber-500', 'bg-amber-50/20');
+                btnSubmit.disabled = false;
+                btnSubmit.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+
+            nameInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[0-9]/g, '').toUpperCase();
+                verificarDuplicado();
+                if (this.value.trim() !== "") hideFieldError('error-name', nameInput);
+            });
+
+            // --- 4. ENVÍO Y VALIDACIÓN UI ---
+            form.addEventListener('submit', function (e) {
+                let isValid = true;
+
+                if (!hiddenField.value) {
+                    isValid = false;
+                    showFieldError('shake-muni', 'error-muni', muniSearchInput);
+                }
+                if (!nameInput.value.trim()) {
+                    isValid = false;
+                    showFieldError('shake-name', 'error-name', nameInput);
+                }
+
+                if (!isValid || btnSubmit.disabled) {
+                    e.preventDefault();
+                    if (navigator.vibrate) navigator.vibrate(100);
+                }
+            });
+
+            function showFieldError(shakeId, errorTextId, inputEl) {
+                const container = document.getElementById(shakeId);
+                container.classList.remove('shake-error');
+                void container.offsetWidth;
+                container.classList.add('shake-error');
+                document.getElementById(errorTextId).classList.remove('hidden');
+                inputEl.classList.add('border-red-500');
+            }
+
+            function hideFieldError(errorTextId, inputEl) {
+                const err = document.getElementById(errorTextId);
+                if(err) err.classList.add('hidden');
+                inputEl.classList.remove('border-red-500');
+            }
+
+            deptSelect.addEventListener('change', () => {
+                muniSearchInput.value = '';
+                hiddenField.value = '';
+                btnClear.classList.add('hidden');
+                resultsPanel.classList.add('hidden');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!document.getElementById('muni-search-container').contains(e.target)) {
+                    resultsPanel.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+}

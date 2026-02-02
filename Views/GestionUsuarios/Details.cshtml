@@ -1,0 +1,131 @@
+﻿@model Modo_Administrador_Sistema_Belleza.ViewModels.UsuarioRegistroVM
+
+@{
+    ViewBag.Title = "Perfil de Usuario";
+    string rolOriginal = Model.Usuario.Rol ?? "Usuario";
+    string nombreRol = rolOriginal.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "Administrador" : rolOriginal;
+
+    string iniciales = $"{(Model.DatosPersonales.Nombres?.Substring(0, 1) ?? "")}{(Model.DatosPersonales.ApellidoPaterno?.Substring(0, 1) ?? "")}";
+
+    string labelClass = "text-[10px] font-black text-primary/50 uppercase tracking-[0.15em] ml-1 mb-1";
+    string displayClass = "w-full px-5 py-3 rounded-xl border border-card-accent/30 bg-white text-slate-700 font-medium flex items-center gap-3 transition-all hover:shadow-md hover:border-primary/20";
+}
+
+<div class="max-w-5xl mx-auto py-12 px-6 font-display selection:bg-primary/10">
+
+    <div class="flex justify-end mb-8">
+        <a href="@Url.Action("Index", new { rol = Model.Usuario.Rol })" class="flex items-center gap-2 text-primary/60 hover:text-primary transition-colors font-bold text-sm group bg-white px-4 py-2 rounded-full border border-card-accent/20 shadow-sm">
+            <span class="material-symbols-outlined transition-transform group-hover:-translate-x-1">arrow_back</span>
+            Volver al listado
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-primary rounded-lg p-10 text-center shadow-xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-card-accent/20 rounded-full blur-2xl"></div>
+
+                <div class="relative">
+                    <div class="w-32 h-32 mx-auto rounded-full bg-background-light p-1 shadow-2xl mb-6">
+                        <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl font-black text-primary border-4 border-card-accent/10">
+                            @iniciales.ToUpper()
+                        </div>
+                    </div>
+                    <h2 class="text-2xl font-black text-text-cream leading-tight">@Model.DatosPersonales.Nombres</h2>
+                    <p class="text-card-accent font-bold uppercase tracking-[0.2em] text-[11px] mt-2">@nombreRol</p>
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-white/10">
+                    <a href="@Url.Action("Edit", new { id = Model.Usuario.UsuarioID })"
+                       class="flex items-center justify-center gap-2 w-full bg-text-cream text-primary py-3.5 rounded-DEFAULT font-black text-xs uppercase tracking-widest hover:bg-background-light transition-all shadow-lg active:scale-95">
+                        <span class="material-symbols-outlined text-sm">edit</span>
+                        Editar Perfil
+                    </a>
+                </div>
+            </div>
+
+            <div class="px-6 py-5 bg-background-light/20 rounded-lg border border-dashed border-card-accent/40">
+                <p class="text-[11px] text-primary/60 font-medium leading-relaxed italic">
+                    Perfil registrado bajo la plataforma Jina Belleza. La información mostrada es de carácter administrativo y corporativo.
+                </p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-6">
+
+            <div class="bg-white/60 backdrop-blur-md rounded-lg p-8 border border-card-accent/30 shadow-sm relative">
+                <div class="flex items-center gap-4 mb-10">
+                    <div class="w-12 h-12 rounded-xl bg-background-light flex items-center justify-center text-primary shadow-inner">
+                        <span class="material-symbols-outlined text-2xl">person</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-primary leading-none uppercase tracking-tight">Información Personal</h3>
+                        <p class="text-xs text-primary/40 font-bold uppercase tracking-tighter mt-1">Detalles de identidad del usuario</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="md:col-span-2">
+                        <label class="@labelClass">Nombre Completo</label>
+                        <div class="@displayClass">
+                            <span class="material-symbols-outlined text-card-accent">badge</span>
+                            <span class="font-bold">@Model.DatosPersonales.Nombres @Model.DatosPersonales.ApellidoPaterno @Model.DatosPersonales.ApellidoMaterno</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="@labelClass">Cédula de Identidad</label>
+                        <div class="@displayClass">
+                            <span class="material-symbols-outlined text-card-accent">fingerprint</span>
+                            <span class="font-bold">@Model.DatosPersonales.CI</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="@labelClass">WhatsApp / Teléfono</label>
+                        <div class="@displayClass">
+                            <span class="material-symbols-outlined text-card-accent">smartphone</span>
+                            <span class="font-bold">@Model.DatosPersonales.Telefono</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-background-light/10 rounded-lg p-8 border border-card-accent/20 shadow-inner">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-text-cream">
+                        <span class="material-symbols-outlined text-2xl">key</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-primary leading-none uppercase tracking-tight">Acceso al Sistema</h3>
+                        <p class="text-xs text-primary/40 font-bold uppercase tracking-tighter mt-1">Configuración de cuenta corporativa</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-1">
+                        <label class="@labelClass">Correo Electrónico</label>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-xl border border-card-accent/20 shadow-sm">
+                            <span class="material-symbols-outlined text-primary/30 text-xl">alternate_email</span>
+                            <span class="text-sm font-bold text-slate-700">@Model.Usuario.Correo</span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-1">
+                        <label class="@labelClass">Última Modificación</label>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-xl border border-card-accent/20 shadow-sm">
+                            <span class="material-symbols-outlined text-primary/30 text-xl">schedule</span>
+                            <span class="text-sm font-bold text-slate-700">
+                                @(Model.Usuario.FechaRegistro.HasValue
+                                    ? Model.Usuario.FechaRegistro.Value.ToString("dd/MM/yyyy HH:mm")
+                                    : "No registrada")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

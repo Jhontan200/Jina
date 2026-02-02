@@ -1,0 +1,268 @@
+﻿@model IEnumerable<Modo_Administrador_Sistema_Belleza.Models.Municipios>
+
+@{
+    ViewBag.Title = "Gestión de Municipios";
+}
+
+<div class="space-y-6">
+    @* --- SISTEMA DE NOTIFICACIONES UNIFICADO --- *@
+    @if (TempData["MensajeExito"] != null || TempData["Mensaje"] != null || TempData["MensajeError"] != null)
+    {
+        var mensaje = TempData["MensajeExito"] ?? TempData["Mensaje"] ?? TempData["MensajeError"];
+
+        // Configuración de Estilos Dinámicos
+        string colorClass = "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400"; // Info
+        string icon = "info";
+
+        if (TempData["MensajeExito"] != null)
+        {
+            colorClass = "bg-green-50 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400"; // Éxito
+            icon = "check_circle";
+        }
+        else if (TempData["MensajeError"] != null)
+        {
+            colorClass = "bg-red-50 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-400"; // Error
+            icon = "warning";
+        }
+        else
+        {
+            colorClass = "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400"; // Aviso/Baja
+            icon = "delete_sweep";
+        }
+
+        <div id="notification-toast" class="flex items-center p-4 mb-6 border @colorClass shadow-xl relative overflow-hidden" role="alert" style="border-radius: 0px;">
+            @* Barra de tiempo decorativa *@
+            <div id="toast-progress" class="absolute bottom-0 left-0 h-1 bg-current opacity-30 w-full" style="transition: width 5s linear;"></div>
+
+            <span class="material-symbols-outlined mr-3 text-[24px]">@icon</span>
+            <div class="flex flex-col">
+                <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-60">Sistema de Municipios</span>
+                <div class="text-xs font-bold uppercase tracking-[0.1em] antialiased">
+                    @mensaje
+                </div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="ml-auto p-1 hover:bg-black/5 rounded-full transition-colors">
+                <span class="material-symbols-outlined text-sm">close</span>
+            </button>
+        </div>
+    }
+
+    @* Encabezado *@
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-primary dark:text-white uppercase tracking-tight">Gestión de Municipios</h2>
+            <p class="text-card-accent font-medium text-sm">Panel de visualización y consulta de divisiones territoriales.</p>
+        </div>
+        <a href="@Url.Action("Create")" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-sidebar-dark text-white px-6 py-3 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 no-underline">
+            <span class="material-symbols-outlined text-[20px]">add_location</span>
+            <span class="text-sm font-bold uppercase">Nuevo Municipio</span>
+        </a>
+    </div>
+
+    @* Buscador *@
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="w-full md:w-80 relative flex items-center group">
+            <span class="material-symbols-outlined absolute left-3 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none">
+                search
+            </span>
+            <input type="text" id="globalSearch" placeholder="Buscar municipio o departamento..."
+                   class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-background-dark border border-gray-200 dark:border-white/10 rounded-full focus:ring-2 focus:ring-primary outline-none transition-all text-sm leading-none">
+
+            <button onclick="clearSearch()" id="btnClearSearch" class="hidden absolute right-3 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+    </div>
+
+    @* TABLA *@
+    <div id="tab-content" class="animate-fade-in">
+        <div class="bg-white dark:bg-background-dark border border-gray-200 dark:border-white/10 overflow-x-auto shadow-sm rounded-none">
+            <table class="w-full border-collapse data-table rounded-none">
+                <thead class="bg-primary/5 dark:bg-primary/20">
+                    <tr class="border-b border-gray-200 dark:border-white/10">
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary w-24 text-center">N°</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary text-center">Nombre del Municipio</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary text-center">Departamento</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-gray-100 dark:divide-white/5 text-sm">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-primary/5 transition-colors table-row" data-searchable="@item.Nombre @item.Departamentos.Nombre">
+                            <td class="px-6 py-4 font-mono text-gray-400 text-center">@item.MunicipioID</td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center justify-center gap-3">
+                                    <div class="w-8 h-8 rounded bg-primary/10 flex items-center justify-center text-primary">
+                                        <span class="material-symbols-outlined text-lg">location_on</span>
+                                    </div>
+                                    <span class="font-bold text-primary dark:text-white uppercase tracking-tight name-cell">@item.Nombre</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="px-3 py-1 bg-gray-100 dark:bg-white/10 text-gray-600 dark:text-gray-300 text-[10px] font-black rounded-full uppercase dept-cell">
+                                    @item.Departamentos.Nombre
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-center gap-6">
+                                    <a href="@Url.Action("Edit", new { id = item.MunicipioID })" class="p-1 text-amber-600 hover:scale-110 transition-transform" title="Editar">
+                                        <span class="material-symbols-outlined text-[22px]">edit</span>
+                                    </a>
+                                    <a href="@Url.Action("Details", new { id = item.MunicipioID })" class="p-1 text-blue-600 hover:scale-110 transition-transform" title="Ver Detalles">
+                                        <span class="material-symbols-outlined text-[22px]">visibility</span>
+                                    </a>
+                                    <a href="@Url.Action("Delete", new { id = item.MunicipioID })" class="p-1 text-red-600 hover:scale-110 transition-transform" title="Eliminar">
+                                        <span class="material-symbols-outlined text-[22px]">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* PAGINACIÓN *@
+    <div class="flex items-center justify-between bg-white dark:bg-background-dark px-8 py-6 border border-gray-200 dark:border-white/10 shadow-sm rounded-none">
+        <div id="pageInfo" class="text-[13px] font-bold text-primary dark:text-white uppercase tracking-widest"></div>
+
+        <div class="flex items-center gap-3">
+            <button id="btnPrev" class="w-10 h-10 flex items-center justify-center border border-gray-100 rounded-full hover:bg-gray-50 disabled:opacity-30 transition-all text-gray-400">
+                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+            </button>
+
+            <div id="pageButtons" class="flex items-center gap-2"></div>
+
+            <button id="btnNext" class="w-10 h-10 flex items-center justify-center border border-gray-100 rounded-full hover:bg-gray-50 disabled:opacity-30 transition-all text-gray-400">
+                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // --- Manejo del Toast (Notificaciones) ---
+            const toast = document.getElementById('notification-toast');
+            const progress = document.getElementById('toast-progress');
+
+            if (toast) {
+                // Inicia la barra de progreso
+                setTimeout(() => { if (progress) progress.style.width = '0%'; }, 100);
+
+                // Desvanece la notificación tras 5 segundos
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+
+            // --- Lógica de Tabla, Buscador y Paginación ---
+            let currentPage = 1;
+            const pageSize = 10;
+            let filteredRows = [];
+
+            const searchInput = document.getElementById('globalSearch');
+            const btnClear = document.getElementById('btnClearSearch');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+
+            function filterData() {
+                const searchTerm = (searchInput.value || "").toLowerCase();
+                if (btnClear) btnClear.classList.toggle('hidden', searchTerm === "");
+
+                const allRows = document.querySelectorAll('.table-row');
+                filteredRows = [];
+
+                allRows.forEach(row => {
+                    const searchable = row.getAttribute('data-searchable') || "";
+                    const text = searchable.toLowerCase();
+                    const nameCell = row.querySelector('.name-cell');
+                    const deptCell = row.querySelector('.dept-cell');
+
+                    if (nameCell) nameCell.innerHTML = nameCell.innerText;
+                    if (deptCell) deptCell.innerHTML = deptCell.innerText;
+
+                    if (text.includes(searchTerm)) {
+                        filteredRows.push(row);
+                        if (searchTerm !== "") {
+                            if (nameCell) highlight(nameCell, searchTerm);
+                            if (deptCell) highlight(deptCell, searchTerm);
+                        }
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                currentPage = 1;
+                updateTableDisplay();
+            }
+
+            function highlight(element, term) {
+                const text = element.innerText;
+                const re = new RegExp(`(${term})`, "gi");
+                element.innerHTML = text.replace(re, `<span class="bg-primary/20 text-primary font-black px-0.5 rounded">$1</span>`);
+            }
+
+            function updateTableDisplay() {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+
+                document.querySelectorAll('.table-row').forEach(row => row.style.display = 'none');
+
+                filteredRows.forEach((row, index) => {
+                    if (index >= start && index < end) {
+                        row.style.display = 'table-row';
+                    }
+                });
+
+                updatePaginationControls();
+            }
+
+            function updatePaginationControls() {
+                const totalPages = Math.ceil(filteredRows.length / pageSize);
+                const pageButtons = document.getElementById('pageButtons');
+                const pageInfo = document.getElementById('pageInfo');
+
+                if (!pageButtons || !pageInfo) return;
+
+                pageButtons.innerHTML = '';
+                const startReg = filteredRows.length > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+                const endReg = Math.min(currentPage * pageSize, filteredRows.length);
+
+                pageInfo.innerText = `Mostrando ${startReg} - ${endReg} de ${filteredRows.length} registros`;
+
+                btnPrev.disabled = currentPage === 1;
+                btnNext.disabled = (currentPage === totalPages || totalPages === 0);
+
+                for (let i = 1; i <= totalPages; i++) {
+                    if (totalPages > 5 && Math.abs(i - currentPage) > 2) continue;
+
+                    const btn = document.createElement('button');
+                    btn.innerText = i;
+                    btn.className = `w-10 h-10 flex items-center justify-center rounded-full text-sm font-bold transition-all ${i === currentPage ? 'bg-primary text-white shadow-md' : 'hover:bg-gray-100 text-gray-500 border border-gray-100'}`;
+                    btn.onclick = () => { currentPage = i; updateTableDisplay(); };
+                    pageButtons.appendChild(btn);
+                }
+            }
+
+            window.clearSearch = function () {
+                searchInput.value = "";
+                filterData();
+                searchInput.focus();
+            };
+
+            searchInput.addEventListener('keyup', filterData);
+            btnPrev.addEventListener('click', () => { if (currentPage > 1) { currentPage--; updateTableDisplay(); } });
+            btnNext.addEventListener('click', () => { if (currentPage * pageSize < filteredRows.length) { currentPage++; updateTableDisplay(); } });
+
+            filterData();
+        });
+    </script>
+}

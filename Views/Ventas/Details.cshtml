@@ -1,0 +1,186 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Gestion_VentasVM
+
+@{
+    ViewBag.Title = "Expediente de Venta";
+    var datosPersonales = Model.Pedido.Usuarios?.Datos_Personales?.FirstOrDefault();
+}
+
+<div class="min-h-screen p-4 md:p-10 font-display bg-white dark:bg-background-dark transition-colors duration-300">
+    <div class="max-w-6xl mx-auto">
+
+        <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6">
+            <a href="@Url.Action("Index")" class="group flex items-center bg-gray-50 dark:bg-sidebar-dark py-3 px-6 rounded-full shadow-md hover:bg-primary hover:text-white transition-all border border-gray-100">
+                <i class="fas fa-arrow-left mr-3"></i>
+                <span class="font-black text-xs uppercase tracking-widest">Volver al Listado</span>
+            </a>
+
+            <div class="flex gap-4">
+                <div class="bg-gray-50 dark:bg-white/5 px-6 py-2 rounded-full border border-gray-200 shadow-sm">
+                    <span class="text-[10px] font-black uppercase tracking-tighter text-gray-500">N° de Pedido:</span>
+                    <span class="ml-2 font-black text-primary">#@Model.Pedido.PedidoID</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-sidebar-dark shadow-2xl rounded-3xl overflow-hidden border border-gray-100 dark:border-white/5">
+
+            <div class="bg-primary p-10 text-white relative overflow-hidden">
+                <div class="absolute right-0 top-0 opacity-10 translate-x-1/4 -translate-y-1/4">
+                    <i class="fas fa-file-invoice-dollar text-[15rem]"></i>
+                </div>
+
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-end gap-6">
+                    <div>
+                        <h2 class="text-white/60 text-xs font-black uppercase tracking-[0.4em] mb-2">Detalles del Pedido</h2>
+                        <h1 class="text-4xl md:text-5xl font-black tracking-tighter uppercase">Facturación <span class="opacity-70 italic">Digital</span></h1>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-xs font-bold opacity-70 uppercase tracking-widest mb-1">Fecha de Registro</span>
+                        <p class="text-lg font-black">@(Model.Pedido.Fecha.HasValue ? Model.Pedido.Fecha.Value.ToString("dd/MM/yyyy • HH:mm") : "N/A")</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 md:p-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-gray-100 pb-4">
+                            <i class="fas fa-user-circle text-2xl text-primary"></i>
+                            <h3 class="font-black uppercase text-sm tracking-widest text-primary">Información del Cliente</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Nombre Completo</label>
+                                <p class="font-bold text-gray-800 uppercase">@Model.NombreClienteCompleto</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest">C.I. / Documento</label>
+                                <p class="font-bold text-gray-800">@Model.DocumentoIdentidad</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Teléfono de Contacto</label>
+                                <p class="font-bold text-gray-800">@(datosPersonales?.Telefono ?? "No registrado")</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Correo Electrónico</label>
+                                <p class="font-bold text-gray-800 lowercase">@(Model.Pedido.Usuarios?.Correo ?? "N/A")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-gray-100 pb-4">
+                            <i class="fas fa-map-marked-alt text-2xl text-primary"></i>
+                            <h3 class="font-black uppercase text-sm tracking-widest text-primary">Desglose Geográfico</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-6 bg-gray-50 dark:bg-black/20 p-6 rounded-2xl border border-gray-100">
+                            <div>
+                                <label class="text-[9px] font-black text-gray-400 uppercase tracking-widest block">Departamento:</label>
+                                <p class="font-bold text-sm text-gray-800">@Model.Direccion.Zonas.Localidades.Municipios.Departamentos.Nombre</p>
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-black text-gray-400 uppercase tracking-widest block">Municipio:</label>
+                                <p class="font-bold text-sm text-gray-800">@Model.Direccion.Zonas.Localidades.Municipios.Nombre</p>
+                            </div>
+                            <div class="col-span-2 pt-2 border-t border-gray-200">
+                                <label class="text-[9px] font-black text-primary uppercase tracking-widest block">Dirección Específica:</label>
+                                <p class="font-black text-primary">@Model.Direccion.Calle_Avenida #@Model.Direccion.Numero_Puerta</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                        <span class="text-[10px] font-black text-gray-400 uppercase block mb-4">Estado Logístico</span>
+                        <div class="flex items-center gap-4">
+                            <div class="w-2 h-10 bg-primary rounded-full"></div>
+                            <p class="text-2xl font-black text-primary uppercase">@Model.Pedido.EstadoPedido</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                        <span class="text-[10px] font-black text-gray-400 uppercase block mb-4">Estado del Pago</span>
+                        <div class="flex items-center gap-4">
+                            @{
+                                var esPagado = Model.Pago?.EstadoPago == "COMPLETADO" || Model.Pago?.EstadoPago == "PAGADO";
+                                var pagoColor = esPagado ? "text-emerald-500" : "text-amber-500";
+                            }
+                            <div class="w-2 h-10 @(esPagado ? "bg-emerald-500" : "bg-amber-500") rounded-full"></div>
+                            <div>
+                                <p class="text-2xl font-black @pagoColor uppercase">@(Model.Pago?.EstadoPago ?? "PENDIENTE")</p>
+                                <p class="text-[10px] font-bold opacity-60 uppercase">MÉTODO: @(Model.Pago?.Metodos_Pago?.Nombre ?? "A DEFINIR")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-primary p-6 rounded-2xl shadow-xl">
+                        <span class="text-[10px] font-black text-white/60 uppercase block mb-2 text-center">Total a Liquidar</span>
+                        <div class="text-center">
+                            <span class="text-4xl font-black text-white font-mono tracking-tighter">$ @Model.Pedido.Total.ToString("N2")</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-primary w-2 h-6"></div>
+                        <h3 class="font-black uppercase text-sm tracking-widest text-primary">Resumen de Artículos</h3>
+                    </div>
+                    <div class="overflow-hidden rounded-2xl border border-gray-100">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr class="text-[10px] font-black uppercase text-gray-400">
+                                    <th class="px-6 py-4 text-left">Descripción</th>
+                                    <th class="px-6 py-4 text-center">Cant.</th>
+                                    <th class="px-6 py-4 text-right">Precio</th>
+                                    <th class="px-6 py-4 text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                @foreach (var item in Model.Detalles)
+                                {
+                                    <tr class="hover:bg-gray-50 transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-4">
+                                                <div class="w-14 h-14 rounded-lg bg-white border border-gray-100 flex items-center justify-center overflow-hidden shadow-sm">
+                                                    @if (!string.IsNullOrEmpty(item.Productos.ImagenUrl))
+                                                    {
+                                                        <img src="@item.Productos.ImagenUrl" class="w-full h-full object-cover" alt="@item.Productos.Nombre" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-image text-gray-200 text-xl"></i>
+                                                    }
+                                                </div>
+                                                <div>
+                                                    <p class="font-black text-gray-800 uppercase text-xs">@item.Productos.Nombre</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-center font-bold text-gray-700">@item.Cantidad</td>
+                                        <td class="px-6 py-4 text-right text-gray-500">$ @item.PrecioUnitario.ToString("N2")</td>
+                                        <td class="px-6 py-4 text-right font-black text-primary">$ @((item.Cantidad * item.PrecioUnitario).ToString("N2"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-10 flex justify-end gap-4 border-t border-gray-100">
+                <a href="@Url.Action("Index")" class="bg-white hover:bg-gray-100 text-primary border border-gray-200 px-8 py-3 rounded-full font-black text-xs uppercase transition-all flex items-center gap-2">
+                    <i class="fas fa-arrow-left"></i> Volver al Listado
+                </a>
+                <a href="@Url.Action("Edit", new { id = Model.Pedido.PedidoID })" class="bg-primary hover:bg-red-900 text-white px-10 py-3 rounded-full font-black text-xs uppercase transition-all shadow-lg flex items-center gap-2">
+                    <i class="fas fa-edit"></i> Editar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+}

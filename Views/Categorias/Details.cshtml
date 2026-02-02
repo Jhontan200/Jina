@@ -1,0 +1,80 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Categorias
+
+@{
+    ViewBag.Title = "Detalle de Categoría";
+}
+
+<div class="max-w-3xl mx-auto pt-16 pb-20 font-display">
+    <div class="bg-white dark:bg-background-dark rounded-[3rem] border border-card-accent/20 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.08)] overflow-hidden">
+
+        @* Header: Minimalista e Impactante *@
+        <div class="bg-primary p-12 relative overflow-hidden">
+            @* Inicial de fondo decorativa con mayor transparencia *@
+            <div class="absolute right-0 top-0 text-[240px] font-black text-white/[0.03] select-none pointer-events-none uppercase -translate-y-16 translate-x-10">
+                @(string.IsNullOrEmpty(Model.Nombre) ? "C" : Model.Nombre.Substring(0, 1))
+            </div>
+
+            <div class="relative z-10">
+                <span class="inline-block px-4 py-1.5 bg-white/10 backdrop-blur-md rounded-full text-white/60 text-[10px] font-black uppercase tracking-[0.4em] border border-white/10 mb-6">
+                    Módulo de Categorías
+                </span>
+                <h1 class="text-5xl font-black text-white uppercase tracking-tighter leading-tight break-words">
+                    @Html.DisplayFor(model => model.Nombre)
+                </h1>
+            </div>
+        </div>
+
+        <div class="p-12 sm:p-16 space-y-16">
+
+            @* Sección: Nombre *@
+            <div class="group">
+                <div class="flex items-center gap-4 mb-4">
+                    <span class="h-[2px] w-8 bg-primary/20 group-hover:w-12 transition-all duration-500"></span>
+                    <h3 class="text-[11px] font-black text-primary/40 dark:text-card-accent/40 uppercase tracking-[0.3em]">Nombre Comercial</h3>
+                </div>
+                <p class="text-3xl font-bold text-primary dark:text-card-accent uppercase pl-12">
+                    @Html.DisplayFor(model => model.Nombre)
+                </p>
+            </div>
+
+            @* Sección: Descripción *@
+            <div class="group">
+                <div class="flex items-center gap-4 mb-6">
+                    <span class="h-[2px] w-8 bg-primary/20 group-hover:w-12 transition-all duration-500"></span>
+                    <h3 class="text-[11px] font-black text-primary/40 dark:text-card-accent/40 uppercase tracking-[0.3em]">Descripción del Servicio</h3>
+                </div>
+
+                <div class="pl-12">
+                    @if (!string.IsNullOrEmpty(Model.Descripcion))
+                    {
+                        <div class="relative">
+                            <p class="text-xl font-medium text-gray-500 dark:text-gray-400 leading-relaxed max-w-xl">
+                                @Model.Descripcion
+                            </p>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-sm font-bold text-gray-300 dark:text-gray-600 uppercase tracking-widest italic">
+                            No se ha registrado una descripción detallada.
+                        </p>
+                    }
+                </div>
+            </div>
+
+            @* Acciones de Navegación: Limpias y Alineadas *@
+            <div class="pt-12 border-t border-gray-100 dark:border-white/5 flex flex-col sm:flex-row items-center justify-between gap-8">
+                <a href="@Url.Action("Index")" class="flex items-center gap-3 text-gray-400 hover:text-primary transition-all font-black text-[10px] uppercase tracking-[0.3em] no-underline group">
+                    <span class="material-symbols-outlined text-lg group-hover:-translate-x-2 transition-transform">west</span>
+                    Volver
+                </a>
+
+                <a href="@Url.Action("Edit", new { id = Model.CategoriaID })" class="w-full sm:w-auto flex items-center justify-center gap-4 bg-primary hover:bg-sidebar-dark text-white px-10 py-5 rounded-[2rem] font-black shadow-xl shadow-primary/20 transition-all transform hover:-translate-y-1 active:scale-95 no-underline uppercase text-xs tracking-widest">
+                    <span class="material-symbols-outlined text-xl">edit</span>
+                    Editar Información
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>

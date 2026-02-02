@@ -1,0 +1,78 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Municipios
+
+@{
+    ViewBag.Title = "Detalles del Municipio";
+}
+
+<div class="max-w-3xl mx-auto pt-16 pb-20 px-6 font-display">
+    @* Tarjeta Principal con bordes refinados *@
+    <div class="bg-white dark:bg-background-dark rounded-lg border border-card-accent/30 shadow-[0_20px_40px_rgba(33,17,17,0.12)] overflow-hidden">
+
+        @* Encabezado Formal Guindo *@
+        <div class="bg-primary px-10 py-8 relative">
+            @* Degradado sutil para profundidad profesional *@
+            <div class="absolute inset-0 bg-gradient-to-r from-sidebar-dark/30 to-transparent"></div>
+
+            <div class="relative flex items-center gap-6">
+                @* Icono de tamaño moderado *@
+                <div class="size-16 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm">
+                    <span class="material-symbols-outlined text-text-cream text-3xl">location_on</span>
+                </div>
+
+                <div class="flex flex-col">
+                    <span class="text-[9px] font-bold text-card-accent uppercase tracking-[0.4em] mb-1">Registro Geográfico</span>
+                    <h1 class="text-2xl font-extrabold text-text-cream uppercase tracking-tight">
+                        @Html.DisplayFor(model => model.Nombre)
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        @* Cuerpo de Información con Estructura Limpia *@
+        <div class="p-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+
+                @* Campo Municipio *@
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="material-symbols-outlined text-primary text-base">label</span>
+                        <span class="text-[10px] font-black text-primary/60 dark:text-card-accent/60 uppercase tracking-widest">Municipio</span>
+                    </div>
+                    <div class="h-px w-full bg-background-light dark:bg-sidebar-dark mb-2"></div>
+                    <p class="text-lg font-bold text-sidebar-dark dark:text-text-cream uppercase">
+                        @Html.DisplayFor(model => model.Nombre)
+                    </p>
+                </div>
+
+                @* Campo Departamento *@
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="material-symbols-outlined text-primary text-base">map</span>
+                        <span class="text-[10px] font-black text-primary/60 dark:text-card-accent/60 uppercase tracking-widest">Departamento</span>
+                    </div>
+                    <div class="h-px w-full bg-background-light dark:bg-sidebar-dark mb-2"></div>
+                    <p class="text-lg font-bold text-sidebar-dark dark:text-text-cream uppercase">
+                        @Html.DisplayFor(model => model.Departamentos.Nombre)
+                    </p>
+                </div>
+
+            </div>
+
+            @* Sección de Acciones Refinada *@
+            <div class="mt-16 pt-8 border-t border-background-light/40 dark:border-sidebar-dark/20 flex flex-col sm:flex-row items-center justify-between gap-6">
+
+                @* Botón Volver Sutil *@
+                <a href="@Url.Action("Index")" class="group flex items-center gap-2.5 text-primary/70 dark:text-card-accent/70 hover:text-primary dark:hover:text-text-cream transition-all no-underline">
+                    <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_left_alt</span>
+                    <span class="text-[10px] font-bold uppercase tracking-[0.2em]">Volver al Listado</span>
+                </a>
+
+                @* Botón Editar Formal *@
+                <a href="@Url.Action("Edit", new { id = Model.MunicipioID })" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-sidebar-dark text-text-cream px-10 py-3.5 rounded-lg font-bold shadow-lg shadow-primary/10 transition-all hover:shadow-primary/20 no-underline text-[11px] uppercase tracking-widest">
+                    <span class="material-symbols-outlined text-lg">edit</span>
+                    Actualizar Información
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

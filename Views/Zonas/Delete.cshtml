@@ -1,0 +1,102 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Zonas
+
+@{
+    ViewBag.Title = "Eliminar Zona";
+}
+
+<div class="max-w-4xl mx-auto pt-12 pb-10 font-display px-4">
+    <div class="bg-white dark:bg-background-dark rounded-lg border border-card-accent/40 shadow-xl overflow-hidden">
+
+        <div class="bg-primary p-8 text-left border-b border-sidebar-dark relative">
+            <div class="relative z-10 flex items-center gap-5">
+                <div class="size-14 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
+                    <span class="material-symbols-outlined text-text-cream text-3xl">delete_sweep</span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-bold text-card-accent/80 uppercase tracking-widest block mb-0.5">Confirmación de Baja</span>
+                    <h2 class="text-2xl font-bold text-text-cream uppercase tracking-tight">
+                        ¿Eliminar este Registro?
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-8">
+            <div class="mb-6 flex items-center gap-3">
+                <span class="text-xs font-bold text-primary dark:text-card-accent uppercase tracking-wider">Datos de la Zona a Remover</span>
+                <div class="h-px flex-1 bg-card-accent/30"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-card-accent/20">
+                    <div class="p-2 rounded bg-primary/10 text-primary dark:text-card-accent">
+                        <span class="material-symbols-outlined text-xl">domain</span>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-bold text-gray-500 uppercase tracking-tighter">Departamento</p>
+                        <p class="text-base font-semibold text-gray-800 dark:text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Localidades.Municipios.Departamentos.Nombre)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-card-accent/20">
+                    <div class="p-2 rounded bg-primary/10 text-primary dark:text-card-accent">
+                        <span class="material-symbols-outlined text-xl">location_city</span>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-bold text-gray-500 uppercase tracking-tighter">Municipio</p>
+                        <p class="text-base font-semibold text-gray-800 dark:text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Localidades.Municipios.Nombre)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 rounded-lg bg-gray-50 dark:bg-white/5 border border-card-accent/20">
+                    <div class="p-2 rounded bg-primary/10 text-primary dark:text-card-accent">
+                        <span class="material-symbols-outlined text-xl">home_pin</span>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-bold text-gray-500 uppercase tracking-tighter">Localidad Base</p>
+                        <p class="text-base font-semibold text-gray-800 dark:text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Localidades.Nombre)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 p-4 rounded-lg bg-primary/5 dark:bg-primary/10 border border-primary/20">
+                    <div class="p-2 rounded bg-primary text-white shadow-sm">
+                        <span class="material-symbols-outlined text-xl">near_me</span>
+                    </div>
+                    <div>
+                        <p class="text-[9px] font-bold text-primary/70 dark:text-card-accent uppercase tracking-tighter">Zona seleccionada</p>
+                        <p class="text-base font-bold text-primary dark:text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Nombre)
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            <div class="bg-gray-50 dark:bg-sidebar-dark/20 px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-card-accent/20">
+
+                <a href="@Url.Action("Index")" class="group flex items-center gap-2 text-gray-500 hover:text-primary transition-all font-bold text-[10px] uppercase tracking-widest no-underline">
+                    <span class="material-symbols-outlined text-lg group-hover:-translate-x-1.5 transition-transform duration-300">undo</span>
+                    Cancelar y Volver
+                </a>
+
+                <div class="flex gap-3 w-full sm:w-auto">
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-sidebar-dark text-white px-8 py-3 rounded-md text-xs font-bold transition-all transform hover:-translate-y-0.5 no-underline uppercase shadow-lg shadow-primary/20">
+                        <span class="material-symbols-outlined text-lg">delete_forever</span>
+                        Confirmar Eliminación
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>

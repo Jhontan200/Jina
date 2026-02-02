@@ -1,0 +1,188 @@
+﻿@model IEnumerable<Modo_Administrador_Sistema_Belleza.Models.Usuarios>
+
+@{
+    ViewBag.Title = "Gestión de Usuarios";
+}
+
+@* --- SISTEMA DE NOTIFICACIONES UNIFICADO --- *@
+@if (TempData["MensajeExito"] != null || TempData["Mensaje"] != null || TempData["MensajeError"] != null)
+{
+    var mensaje = TempData["MensajeExito"] ?? TempData["Mensaje"] ?? TempData["MensajeError"];
+
+    // Estilos dinámicos según el tipo de mensaje
+    string colorClass = "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400";
+    string icon = "info";
+
+    if (TempData["MensajeExito"] != null)
+    {
+        colorClass = "bg-green-50 text-green-800 border-green-200 dark:bg-green-900/20 dark:text-green-400";
+        icon = "check_circle";
+    }
+    else if (TempData["MensajeError"] != null)
+    {
+        colorClass = "bg-red-50 text-red-800 border-red-200 dark:bg-red-900/20 dark:text-red-400";
+        icon = "warning";
+    }
+    else
+    {
+        colorClass = "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400";
+        icon = "delete_sweep";
+    }
+
+    <div id="notification-toast" class="flex items-center p-4 mb-6 border @colorClass shadow-xl relative overflow-hidden" role="alert" style="border-radius: 0px; z-index: 50;">
+        @* Barra de progreso (Tiempo de vida del mensaje) *@
+        <div id="toast-progress" class="absolute bottom-0 left-0 h-1 bg-current opacity-30 w-full" style="transition: width 5s linear;"></div>
+
+        <span class="material-symbols-outlined mr-3 text-[24px]">@icon</span>
+        <div class="flex flex-col">
+            <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-60">Sistema de Gestión de Usuarios</span>
+            <div class="text-xs font-bold uppercase tracking-[0.1em] antialiased">
+                @mensaje
+            </div>
+        </div>
+        <button onclick="this.parentElement.remove()" class="ml-auto p-1 hover:bg-black/5 rounded-full transition-colors">
+            <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+    </div>
+}
+<div class="space-y-6">
+    @* Encabezado - Solo navegación a Registro *@
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-primary dark:text-white">Gestión de Usuarios</h2>
+            <p class="text-card-accent font-medium text-sm">Panel de visualización y consulta de cuentas registradas.</p>
+        </div>
+        <a href="@Url.Action("Create", new { rol = "Admin" })" id="btnNuevoUsuario" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-sidebar-dark text-white px-6 py-3 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95">
+            <span class="material-symbols-outlined text-[20px]">person_add</span>
+            <span id="textBtnNuevo" class="text-sm font-bold">Nuevo Administrador</span>
+        </a>
+    </div>
+
+    @* Buscador y Selectores con alineación corregida *@
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+        @* Buscador centrado verticalmente *@
+        <div class="w-full md:w-80 relative flex items-center group">
+            <span class="material-symbols-outlined absolute left-3 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none">
+                search
+            </span>
+            <input type="text" id="globalSearch" onkeyup="filterData()" placeholder="Buscar por CI o Nombre..."
+                   class="w-full pl-10 pr-10 py-2.5 bg-white dark:bg-background-dark border border-gray-200 dark:border-white/10 rounded-full focus:ring-2 focus:ring-primary outline-none transition-all text-sm leading-none">
+
+            <button onclick="clearSearch()" id="btnClearSearch" class="hidden absolute right-3 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+
+        @* Pestañas redondeadas *@
+        <div class="flex gap-1 p-1 bg-gray-100 dark:bg-background-dark/50 rounded-full shadow-inner">
+            <button onclick="switchTab('tab-admins')" id="btn-tab-admins" class="tab-btn flex items-center gap-2 px-6 py-2.5 text-sm font-bold transition-all rounded-full">
+                Administradores
+            </button>
+            <button onclick="switchTab('tab-clientes')" id="btn-tab-clientes" class="tab-btn flex items-center gap-2 px-6 py-2.5 text-sm font-bold transition-all rounded-full">
+                Clientes
+            </button>
+        </div>
+    </div>
+
+    <div id="tab-content">
+        @renderTable("tab-admins", Model.Where(u => u.Rol == "Admin"), "block")
+        @renderTable("tab-clientes", Model.Where(u => u.Rol == "Cliente"), "hidden")
+    </div>
+
+    @* Paginación *@
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-background-dark p-4 border border-gray-100 dark:border-white/10">
+        <span id="pageInfo" class="text-xs font-bold text-primary uppercase tracking-wider"></span>
+        <div class="flex gap-2">
+            <button onclick="prevPage()" id="btnPrev" class="size-9 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-20 transition-colors">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div id="pageButtons" class="flex gap-1"></div>
+            <button onclick="nextPage()" id="btnNext" class="size-9 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-20 transition-colors">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@helper renderTable(string id, IEnumerable<Modo_Administrador_Sistema_Belleza.Models.Usuarios> data, string displayClass)
+{
+    <div id="@id" class="tab-pane @displayClass animate-fade-in">
+        <div class="bg-white dark:bg-background-dark border border-gray-100 dark:border-white/10 overflow-x-auto shadow-sm">
+            <table class="w-full text-left border-collapse data-table">
+                <thead class="bg-primary/5 dark:bg-primary/20">
+                    <tr>
+                        <th class="px-4 py-4 text-xs font-bold uppercase text-primary w-16">N°</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary">Nombre Completo</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary">Teléfono</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary">Correo</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary">CI</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-primary text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-white/5 text-sm">
+                    @{ int i = 1; }
+                    @foreach (var item in data)
+                    {
+                        var datos = item.Datos_Personales.FirstOrDefault();
+                        string nombre = datos != null ? $"{datos.Nombres} {datos.ApellidoPaterno} {datos.ApellidoMaterno}" : "Sin Datos";
+                        <tr class="hover:bg-primary/5 transition-colors table-row" data-searchable="@(nombre + " " + (datos?.CI ?? ""))">
+                            <td class="px-4 py-4 font-mono text-gray-400">@(i++)</td>
+                            <td class="px-6 py-4 font-bold text-primary dark:text-white cell-highlight name-cell">@nombre</td>
+                            <td class="px-6 py-4 text-gray-500">@(datos?.Telefono ?? "-")</td>
+                            <td class="px-6 py-4 text-gray-500 italic">@item.Correo</td>
+                            <td class="px-6 py-4 text-gray-500 cell-highlight ci-cell">@(datos?.CI ?? "-")</td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-center gap-1">
+                                    <a href="@Url.Action("Edit", new { id = item.UsuarioID })" class="p-2 text-amber-600 hover:bg-amber-50 rounded-md transition-colors" title="Editar">
+                                        <span class="material-symbols-outlined text-[18px]">edit</span>
+                                    </a>
+                                    <a href="@Url.Action("Details", new { id = item.UsuarioID })" class="p-2 text-blue-600 hover:bg-blue-50 rounded-md transition-colors" title="Ver Detalles">
+                                        <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                    </a>
+                                    <a href="@Url.Action("Delete", new { id = item.UsuarioID })" class="p-2 text-red-600 hover:bg-red-50 rounded-md transition-colors" title="Eliminar">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Lógica del Toast (Notificación) ---
+            const toast = document.getElementById('notification-toast');
+            const progress = document.getElementById('toast-progress');
+
+            if (toast) {
+                // Iniciar animación de la barra de progreso
+                setTimeout(() => {
+                    if (progress) progress.style.width = '0%';
+                }, 100);
+
+                // Desvanecer y remover el elemento tras 5 segundos
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+        });
+    </script>
+    <script src="@Url.Content("~/Scripts/usuarios.js")"></script>
+    <style>
+        .hidden-row {
+            display: none !important;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+    </style>
+}

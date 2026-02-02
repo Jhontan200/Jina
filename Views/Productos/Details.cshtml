@@ -1,0 +1,121 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Productos
+
+@{
+    ViewBag.Title = "Detalle del Producto";
+}
+
+<div class="max-w-6xl mx-auto pt-10 pb-20 px-4 font-display">
+    @* Contenedor Principal: Usa background-dark en modo noche y blanco en día *@
+    <div class="bg-white dark:bg-background-dark rounded-xl shadow-[0_20px_70px_-15px_rgba(109,41,50,0.15)] overflow-hidden border border-card-accent/20">
+
+        <div class="flex flex-col lg:flex-row">
+
+            @* --- COLUMNA IZQUIERDA: VISUAL (Fondo crema suave) --- *@
+            <div class="lg:w-5/12 bg-background-light/30 dark:bg-white/5 p-8 lg:p-12 flex flex-col border-b lg:border-b-0 lg:border-r border-card-accent/10">
+
+                @* Contenedor de Imagen *@
+                <div class="relative group">
+                    <div class="aspect-[4/5] rounded-lg overflow-hidden bg-white shadow-2xl border border-card-accent/20">
+                        @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+                        {
+                            <img src="@Model.ImagenUrl" alt="@Model.Nombre" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+                        }
+                        else
+                        {
+                            <div class="w-full h-full flex flex-col items-center justify-center text-card-accent bg-gray-50">
+                                <span class="material-symbols-outlined text-8xl">image_not_supported</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @* Mallas de Datos Rápidos *@
+                <div class="grid grid-cols-2 gap-4 mt-8">
+                    @* Card Precio *@
+                    <div class="bg-white dark:bg-sidebar-dark p-6 rounded-lg border border-card-accent/20 shadow-sm">
+                        <p class="text-[9px] font-black text-primary/60 dark:text-card-accent uppercase tracking-widest mb-2">Precio de Venta</p>
+                        <p class="text-3xl font-black text-primary dark:text-text-cream tracking-tighter">
+                            $@Model.Precio.ToString("N2")
+                        </p>
+                    </div>
+                    @* Card Stock *@
+                    <div class="bg-white dark:bg-sidebar-dark p-6 rounded-lg border border-card-accent/20 shadow-sm">
+                        <p class="text-[9px] font-black text-primary/60 dark:text-card-accent uppercase tracking-widest mb-2">Stock Disponible</p>
+                        <p class="text-3xl font-black @(Model.Stock < 5 ? "text-red-600 animate-pulse" : "text-primary dark:text-text-cream") tracking-tighter">
+                            @Model.Stock
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            @* --- COLUMNA DERECHA: INFORMACIÓN --- *@
+            <div class="lg:w-7/12 p-8 lg:p-16 flex flex-col justify-between relative bg-white dark:bg-background-dark">
+
+                <div class="relative z-10">
+                    @* Header *@
+                    <div class="mb-12">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-xs font-black text-primary dark:text-card-accent uppercase tracking-[0.4em]">@Model.Marca</span>
+                            <div class="h-[1px] flex-1 bg-card-accent/30"></div>
+                        </div>
+                        <h1 class="text-5xl lg:text-6xl font-black text-sidebar-dark dark:text-text-cream uppercase tracking-tighter leading-none mb-6">
+                            @Model.Nombre
+                        </h1>
+                    </div>
+
+                    @* Descripción con Estilo Premium *@
+                    <div class="mb-12">
+                        <span class="flex items-center gap-2 text-[10px] font-black text-card-accent uppercase tracking-[0.2em] mb-4">
+                            <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                            Sobre este producto
+                        </span>
+                        <p class="text-lg font-medium text-sidebar-dark dark:text-card-accent/90 leading-relaxed italic border-l-4 border-primary pl-8 py-2 bg-background-light/10">
+                            "@Model.Descripcion"
+                        </p>
+                    </div>
+
+                    @* Especificaciones Finales *@
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 py-8 border-y border-card-accent/20">
+                        @* Categoría *@
+                        <div class="flex items-center gap-4">
+                            <div class="size-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined">category</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black text-card-accent uppercase tracking-widest block">Categoría</span>
+                                <span class="text-sm font-bold text-sidebar-dark dark:text-text-cream">@Model.Categorias.Nombre</span>
+                            </div>
+                        </div>
+                        @* Garantía *@
+                        <div class="flex items-center gap-4">
+                            <div class="size-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined">verified</span>
+                            </div>
+                            <div>
+                                <span class="text-[9px] font-black text-card-accent uppercase tracking-widest block">Autenticidad</span>
+                                <span class="text-sm font-bold text-sidebar-dark dark:text-text-cream">@Model.Marca Original</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Botones de Acción *@
+                <div class="mt-16 flex flex-col sm:flex-row items-center justify-between gap-8">
+                    @* Botón Volver *@
+                    <a href="@Url.Action("Index")" class="flex items-center gap-3 text-card-accent hover:text-primary transition-all font-black text-[11px] uppercase tracking-[0.2em] group no-underline">
+                        <span class="material-symbols-outlined text-xl group-hover:-translate-x-2 transition-transform">west</span>
+                        Volver al Catálogo
+                    </a>
+
+                    @* Botón Editar *@
+                    <a href="@Url.Action("Edit", new { id = Model.ProductoID })"
+                       class="w-full sm:w-auto px-12 py-5 bg-sidebar-dark hover:bg-primary text-text-cream rounded-lg font-black text-[11px] uppercase tracking-[0.2em] shadow-xl shadow-sidebar-dark/20 transition-all hover:-translate-y-1 flex items-center justify-center gap-3 no-underline">
+                        <span class="material-symbols-outlined text-lg">edit_note</span>
+                        Editar Producto
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

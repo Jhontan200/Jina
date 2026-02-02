@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Administración de Jina Belleza</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="@Url.Content("~/Scripts/tailwind-config.js")"></script>
+    <link href="@Url.Content("~/Content/sidebar-admin.css")" rel="stylesheet" />
+
+    @* Librería para Alertas modernas *@
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @* Script para evitar el retroceso tras cerrar sesión *@
+    <script type="text/javascript">
+        function preventBack() { window.history.forward(); }
+        setTimeout("preventBack()", 0);
+        window.onunload = function () { null };
+    </script>
+</head>
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    string nombreCompleto = Session["Nombre"]?.ToString() ?? "Admin User";
+    string nombreMostrar = nombreCompleto;
+
+    if (!string.IsNullOrEmpty(nombreCompleto))
+    {
+        var partes = nombreCompleto.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length >= 2)
+        {
+            nombreMostrar = $"{partes[0]} {partes[1]}";
+        }
+        else
+        {
+            nombreMostrar = partes[0];
+        }
+    }
+}
+
+<body class="font-display bg-white dark:bg-background-dark text-[#3d2b2b] dark:text-white">
+    <div class="flex h-screen w-full overflow-hidden">
+
+        <aside id="mainSidebar" class="flex w-72 flex-col bg-sidebar-dark border-r border-black/10 shrink-0 h-full shadow-xl z-20 transition-all duration-300 ease-in-out relative">
+
+            <button id="collapseBtn" class="absolute -right-3 top-9 size-6 bg-[#6D2932] border border-[#803D46] rounded-full text-white flex items-center justify-center z-50 hover:bg-[#803D46] transition-colors shadow-md">
+                <span class="material-symbols-outlined text-[18px]" id="collapseIcon">chevron_left</span>
+            </button>
+
+            <div class="flex items-center gap-3 px-5 py-6 border-b border-[#6D2932]/50">
+                <div class="flex items-center justify-center size-10 rounded-xl bg-[#6D2932] text-white shadow-lg border border-[#803D46] shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">storefront</span>
+                </div>
+                <div class="flex flex-col text-white sidebar-text transition-opacity duration-300">
+                    <h1 class="text-lg font-bold leading-none tracking-tight">Jina Belleza</h1>
+                    <p class="text-[#D8C4C4] text-xs font-medium mt-1">Administración</p>
+                </div>
+            </div>
+
+            <nav id="sidebarNav" class="flex-1 overflow-y-auto sidebar-scroll px-4 py-6 flex flex-col gap-6">
+
+                @* DASHBOARD / OVERVIEW *@
+                <div class="flex flex-col gap-1">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-[#D8C4C4] text-xs font-bold uppercase tracking-wider opacity-70">Overview</span>
+                    </div>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Home" ? "bg-[#E8D8C4] text-[#561C24] shadow-md font-bold" : "text-[#E8D8C4] hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Home")" title="Dashboard">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Home" ? "text-[#561C24]" : "text-[#C7B7A3] group-hover:text-white")">dashboard</span>
+                        <span class="text-sm sidebar-text">Dashboard</span>
+                    </a>
+                </div>
+
+                @* SECCIÓN USUARIOS *@
+                <div class="flex flex-col gap-1">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-[#D8C4C4] text-xs font-bold uppercase tracking-wider opacity-70">Seguridad</span>
+                    </div>
+                    <div class="flex flex-col rounded-2xl bg-black/10 overflow-hidden">
+                        @* Ajustado px-3 para alinear icono con el Dashboard *@
+                        <button id="usuariosBtn" class="flex items-center justify-between w-full gap-3 px-3 py-2.5 text-[#E8D8C4] hover:text-white transition-colors group" title="Gestión de Cuentas">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-[20px] text-[#C7B7A3] group-hover:text-white">group</span>
+                                <span class="text-sm font-medium sidebar-text">Usuarios</span>
+                            </div>
+                            <span id="usuariosArrow" class="material-symbols-outlined text-[16px] text-[#C7B7A3] transition-transform sidebar-text">expand_more</span>
+                        </button>
+                        <div id="usuariosContent" class="hidden flex-col pb-3 transition-all duration-300">
+                            <a class="block px-12 py-2 text-sm text-[#C7B7A3] hover:text-white hover:bg-white/5 transition-colors" href="@Url.Action("Index", "GestionUsuarios")#admins">Administradores</a>
+                            <a class="block px-12 py-2 text-sm text-[#C7B7A3] hover:text-white hover:bg-white/5 transition-colors" href="@Url.Action("Index", "GestionUsuarios")#clientes">Clientes</a>
+                        </div>
+                    </div>
+                </div>
+
+                @* GEOGRAFÍA *@
+                <div class="flex flex-col gap-1">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-[#D8C4C4] text-xs font-bold uppercase tracking-wider opacity-70">Geografía</span>
+                    </div>
+                    <div class="flex flex-col rounded-2xl bg-black/10 overflow-hidden">
+                        @* Ajustado px-3 para alinear icono *@
+                        <button id="geografiaBtn" class="flex items-center justify-between w-full gap-3 px-3 py-2.5 text-[#E8D8C4] hover:text-white transition-colors group" title="Ubicaciones">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-[20px] text-[#C7B7A3] group-hover:text-white">map</span>
+                                <span class="text-sm font-medium sidebar-text">Ubicaciones</span>
+                            </div>
+                            <span id="geografiaArrow" class="material-symbols-outlined text-[16px] text-[#C7B7A3] transition-transform sidebar-text">expand_more</span>
+                        </button>
+                        <div id="geografiaContent" class="hidden flex-col pb-3 transition-all duration-300">
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Departamentos" ? "text-white font-bold bg-white/10" : "text-[#C7B7A3] hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Departamentos")">Departamentos</a>
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Municipios" ? "text-white font-bold bg-white/10" : "text-[#C7B7A3] hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Municipios")">Municipios</a>
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Localidades" ? "text-white font-bold bg-white/10" : "text-[#C7B7A3] hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Localidades")">Localidades</a>
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Zonas" ? "text-white font-bold bg-white/10" : "text-[#C7B7A3] hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Zonas")">Zonas</a>
+                        </div>
+                    </div>
+                </div>
+
+                @* OPERACIONES *@
+                <div class="flex flex-col gap-1 pb-10">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-[#D8C4C4] text-xs font-bold uppercase tracking-wider opacity-70">Operaciones</span>
+                    </div>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Categorias" ? "bg-[#E8D8C4] text-[#561C24] shadow-md font-bold" : "text-[#E8D8C4] hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Categorias")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Categorias" ? "text-[#561C24]" : "text-[#C7B7A3] group-hover:text-white")">category</span>
+                        <span class="text-sm font-medium sidebar-text">Categorías</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Productos" ? "bg-[#E8D8C4] text-[#561C24] shadow-md font-bold" : "text-[#E8D8C4] hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Productos")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Productos" ? "text-[#561C24]" : "text-[#C7B7A3] group-hover:text-white")">inventory_2</span>
+                        <span class="text-sm font-medium sidebar-text">Productos</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Ventas" ? "bg-[#E8D8C4] text-[#561C24] shadow-md font-bold" : "text-[#E8D8C4] hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Ventas")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Ventas" ? "text-[#561C24]" : "text-[#C7B7A3] group-hover:text-white")">receipt_long</span>
+                        <span class="text-sm font-medium sidebar-text">Ventas</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Metodos_Pago" ? "bg-[#E8D8C4] text-[#561C24] shadow-md font-bold" : "text-[#E8D8C4] hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Metodos_Pago")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Metodos_Pago" ? "text-[#561C24]" : "text-[#C7B7A3] group-hover:text-white")">credit_card</span>
+                        <span class="text-sm font-medium sidebar-text">Métodos de Pago</span>
+                    </a>
+                </div>
+            </nav>
+
+            @* USUARIO FOOTER *@
+            <div class="p-4 border-t border-[#6D2932]/50 bg-[#42141c]">
+                <div class="flex items-center justify-between group overflow-hidden">
+                    <div class="flex items-center gap-3 p-1 flex-1">
+                        <div class="size-10 rounded-full bg-cover bg-center border-2 border-[#E8D8C4]/30 shrink-0 shadow-lg"
+                             style='background-image: url("https://ui-avatars.com/api/?name=@(nombreMostrar)&background=E8D8C4&color=561C24&bold=true&format=svg");'>
+                        </div>
+                        <div class="flex flex-col overflow-hidden sidebar-text transition-opacity duration-300">
+                            <p class="text-sm font-bold text-white truncate">@nombreMostrar</p>
+                            <p class="text-[11px] text-[#C7B7A3] truncate font-medium">@(Session["Correo"] ?? "admin@jina.com")</p>
+                        </div>
+                    </div>
+
+                    <a href="javascript:void(0);"
+                       onclick="confirmarCerrarSesion()"
+                       class="sidebar-text p-2 text-[#C7B7A3] hover:text-white hover:bg-[#6D2932] rounded-xl transition-all duration-200"
+                       title="Cerrar Sesión">
+                        <span class="material-symbols-outlined text-[22px]">logout</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        @* CONTENIDO PRINCIPAL *@
+        <main class="flex-1 h-full overflow-y-auto bg-white dark:bg-[#181818]">
+            <div class="p-8 max-w-[1400px] mx-auto min-h-screen">
+                @RenderBody()
+
+                <footer class="mt-20 pt-8 border-t border-gray-100 dark:border-gray-800">
+                    <p class="text-xs text-gray-400">&copy; @DateTime.Now.Year - Jina Belleza Dashboard</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="@Url.Content("~/Scripts/sidebar-scripts.js")"></script>
+    @RenderSection("scripts", required: false)
+
+    <script>
+        function confirmarCerrarSesion() {
+            Swal.fire({
+                title: '¿Cerrar sesión?',
+                text: "Se finalizará tu sesión administrativa actual.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#6D2932',
+                cancelButtonColor: '#3d2b2b',
+                confirmButtonText: 'Sí, salir',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true,
+                background: '#ffffff',
+                color: '#3d2b2b'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '@Url.Action("Logout", "Login")';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

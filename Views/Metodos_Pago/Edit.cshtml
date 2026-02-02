@@ -1,0 +1,160 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Metodos_Pago
+
+@{
+    ViewBag.Title = "Configurar Método de Pago";
+}
+
+<div class="max-w-xl mx-auto pt-12 font-display">
+    <div class="bg-white dark:bg-background-dark rounded-3xl border border-gray-100 dark:border-white/10 shadow-2xl overflow-hidden">
+
+        @* Header Estilo Unificado *@
+        <div class="bg-primary p-8 text-center relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-2xl"></div>
+            <div class="relative z-10 flex flex-col items-center gap-3">
+                <div class="p-3 bg-white/20 rounded-2xl backdrop-blur-md shadow-inner">
+                    <span class="material-symbols-outlined text-white text-4xl">edit_calendar</span>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-black text-white uppercase tracking-tighter">Editar Método de Pago</h2>
+                </div>
+            </div>
+        </div>
+
+        @using (Html.BeginForm("Edit", "Metodos_Pago", FormMethod.Post, new { id = "formEditMetodo", autocomplete = "off" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.MetodoPagoID)
+            @* Mantenemos el estado activo actual oculto si no quieres que se edite aquí,
+                o puedes agregar el switch si prefieres mantenerlo editable *@
+            @Html.HiddenFor(model => model.Activo)
+
+            <div class="p-10 space-y-10">
+                @* Campo de Nombre con Lógica de Validación *@
+                <div class="flex flex-col gap-3">
+                    <div class="flex justify-between items-end">
+                        @Html.LabelFor(model => model.Nombre, "Nombre del Canal de Pago", new { @class = "text-[11px] font-black text-primary dark:text-card-accent uppercase tracking-[0.15em] ml-1" })
+                        <span id="checking-status" class="hidden text-[9px] font-bold text-primary animate-pulse uppercase tracking-[0.1em] italic">Validando...</span>
+                    </div>
+
+                    <div class="relative group">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary transition-colors">
+                            payments
+                        </span>
+                        @Html.EditorFor(model => model.Nombre, new
+                        {
+                            htmlAttributes = new
+                            {
+                                @class = "w-full pl-12 pr-4 py-4 rounded-2xl border-2 border-gray-100 dark:border-white/5 focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all dark:bg-sidebar-dark/20 dark:text-text-cream font-bold text-lg",
+                                placeholder = "EJ. PAYPAL O TRANSFERENCIA",
+                                id = "inputNombre",
+                                maxlength = "50"
+                            }
+                        })
+                    </div>
+
+                    @* Contenedor de Error *@
+                    <div class="min-h-[24px] mt-1">
+                        @Html.ValidationMessageFor(model => model.Nombre, "", new
+                        {
+                            @class = "text-red-500 text-[9px] font-black uppercase tracking-[0.15em] leading-relaxed ml-1 block antialiased",
+                            id = "error-nombre"
+                        })
+                    </div>
+                </div>
+
+                @* Acciones Estilo Departamentos *@
+                <div class="flex flex-col sm:flex-row items-center gap-4 pt-4 border-t border-gray-50 dark:border-white/5">
+                    <a href="@Url.Action("Index")" class="w-full sm:w-auto px-8 py-4 text-gray-400 hover:text-primary transition-all font-black text-xs uppercase tracking-[0.15em] flex items-center justify-center gap-2 group no-underline">
+                        <span class="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                        Regresar
+                    </a>
+
+                    <button type="submit" id="btnSubmit" class="w-full flex-1 px-8 py-4 bg-primary hover:bg-sidebar-dark text-white rounded-2xl font-black text-sm shadow-xl shadow-primary/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 uppercase tracking-tighter active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <span class="material-symbols-outlined">sync</span>
+                        Actualizar Registro
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const $input = $("#inputNombre");
+            const $btn = $("#btnSubmit");
+            const $error = $("#error-nombre");
+            const $status = $("#checking-status");
+            const originalValue = "@Model.Nombre".toUpperCase();
+            let typingTimer;
+            const doneTypingInterval = 500;
+
+            function checkButtonState(isDuplicate = false) {
+                const value = $input.val().trim();
+                if (value === "" || isDuplicate) {
+                    $btn.prop("disabled", true).addClass("opacity-50 cursor-not-allowed");
+                } else {
+                    $btn.prop("disabled", false).removeClass("opacity-50 cursor-not-allowed");
+                }
+            }
+
+            function validarDuplicado(nombre) {
+                // Si el nombre es el mismo que el original, no validamos duplicado
+                if (nombre === originalValue) {
+                    $input.removeClass("border-red-400");
+                    $error.text("");
+                    checkButtonState(false);
+                    return;
+                }
+
+                if (nombre.length < 3) return;
+
+                $status.removeClass("hidden");
+
+                $.getJSON('@Url.Action("IsNombreDisponible", "Metodos_Pago")', { Nombre: nombre }, function (isDisponible) {
+                    $status.addClass("hidden");
+                    if (!isDisponible) {
+                        $input.addClass("input-validation-error border-red-400 focus:border-red-500");
+                        $error.html('<span class="tracking-[0.15em]">ESTE CANAL DE PAGO YA EXISTE</span>');
+                        checkButtonState(true);
+                    } else {
+                        $input.removeClass("input-validation-error border-red-400");
+                        $error.text("");
+                        checkButtonState(false);
+                    }
+                });
+            }
+
+            // Bloqueo de números y caracteres especiales
+            $input.on("keypress", function (e) {
+                const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$/;
+                const key = String.fromCharCode(!e.charCode ? e.which : e.charCode);
+                if (!regex.test(key)) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            $input.on("input", function () {
+                clearTimeout(typingTimer);
+                let val = $(this).val().toUpperCase();
+                $(this).val(val);
+
+                if (val.trim() === "") {
+                    $error.text("");
+                    checkButtonState();
+                    return;
+                }
+
+                typingTimer = setTimeout(function() {
+                    validarDuplicado(val);
+                }, doneTypingInterval);
+            });
+        });
+    </script>
+}

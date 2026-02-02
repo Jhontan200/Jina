@@ -1,0 +1,82 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Departamentos
+
+@{
+    ViewBag.Title = "Eliminar Departamento";
+}
+
+<div class="max-w-3xl mx-auto pt-16 pb-20 px-6 font-display">
+    @* Tarjeta Principal con tus colores institucionales *@
+    <div class="bg-white dark:bg-background-dark rounded-lg border border-card-accent/30 shadow-[0_20px_40px_rgba(33,17,17,0.12)] overflow-hidden">
+
+        @* Encabezado Formal Guindo (Sidebar-Dark) *@
+        <div class="bg-sidebar-dark px-10 py-8 relative">
+            <div class="absolute inset-0 bg-gradient-to-r from-primary/20 to-transparent"></div>
+
+            <div class="relative flex items-center gap-6">
+                @* Icono de eliminación en contenedor de cristal *@
+                <div class="size-16 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm">
+                    <span class="material-symbols-outlined text-text-cream text-3xl">delete_sweep</span>
+                </div>
+
+                <div class="flex flex-col">
+                    <span class="text-[9px] font-bold text-card-accent uppercase tracking-[0.4em] mb-1">Procedimiento de Salida</span>
+                    <h1 class="text-2xl font-extrabold text-text-cream uppercase tracking-tight">
+                        Eliminar Departamento
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        @* Cuerpo de Información *@
+        <div class="p-10">
+            @* Banner de Advertencia con tus colores *@
+            <div class="bg-slate-50 dark:bg-sidebar-dark/20 border-l-4 border-primary p-5 mb-10 rounded-r-lg">
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary mt-0.5">warning</span>
+                    <div>
+                        <p class="text-[11px] font-black text-primary dark:text-card-accent uppercase tracking-widest mb-1">Confirmación Requerida</p>
+                        <p class="text-xs text-sidebar-dark dark:text-gray-400 font-medium">
+                            ¿Está seguro de que desea eliminar este departamento?
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-y-10">
+                @* Campo Departamento (Destacado) *@
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="material-symbols-outlined text-primary text-base">map</span>
+                        <span class="text-[10px] font-black text-primary/60 dark:text-card-accent/60 uppercase tracking-widest">Nombre del Departamento a borrar</span>
+                    </div>
+                    <div class="h-px w-full bg-slate-100 dark:bg-sidebar-dark mb-2"></div>
+                    <p class="text-xl font-black text-primary dark:text-card-accent uppercase tracking-tight">
+                        @Html.DisplayFor(model => model.Nombre)
+                    </p>
+                </div>
+            </div>
+
+            @* Formulario de Acción *@
+            @using (Html.BeginForm("Delete", "Departamentos", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.DepartamentoID)
+
+                <div class="mt-16 pt-8 border-t border-slate-100 dark:border-sidebar-dark/20 flex flex-col sm:flex-row items-center justify-between gap-6">
+
+                    @* Botón Volver *@
+                    <a href="@Url.Action("Index", "Departamentos")" class="group flex items-center gap-2.5 text-primary/70 dark:text-card-accent/70 hover:text-primary dark:hover:text-text-cream transition-all no-underline">
+                        <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em]">Volver al Listado</span>
+                    </a>
+
+                    @* Botón Confirmar usando tu Primary Color *@
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-sidebar-dark text-text-cream px-10 py-3.5 rounded-lg font-bold shadow-lg shadow-primary/10 transition-all hover:scale-[1.02] no-underline text-[11px] uppercase tracking-widest active:scale-95">
+                        <span class="material-symbols-outlined text-lg">delete_forever</span>
+                        Confirmar Eliminación
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

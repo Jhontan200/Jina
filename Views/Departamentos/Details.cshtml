@@ -1,0 +1,62 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Departamentos
+
+@{
+    ViewBag.Title = "Detalles del Departamento";
+}
+
+<div class="max-w-xl mx-auto pt-16 font-display">
+    @* Card Principal con bordes redondeados según tu config (rounded-xl) *@
+    <div class="bg-white dark:bg-background-dark rounded-xl border border-card-accent/40 shadow-2xl overflow-hidden relative">
+
+        @* Decoración de fondo *@
+        <div class="absolute -right-12 -top-12 size-48 bg-primary/5 rounded-full blur-3xl"></div>
+
+        @* Header *@
+        <div class="bg-background-light/30 dark:bg-sidebar-dark/40 p-10 text-center relative z-10 border-b border-card-accent/20">
+            <div class="relative inline-block mb-6">
+                @* Icono sin el badge del ID *@
+                <div class="size-24 bg-gradient-to-br from-primary to-sidebar-dark rounded-lg flex items-center justify-center shadow-xl transform hover:rotate-3 transition-transform duration-500">
+                    <span class="material-symbols-outlined text-text-cream text-5xl">location_city</span>
+                </div>
+            </div>
+
+            <p class="text-[11px] font-black text-primary/60 dark:text-card-accent/60 uppercase tracking-[0.4em] mb-3">Expediente Geográfico</p>
+            <h2 class="text-4xl font-black text-primary dark:text-text-cream uppercase tracking-tighter leading-none">
+                @Html.DisplayFor(model => model.Nombre)
+            </h2>
+        </div>
+
+        @* Contenido central *@
+        <div class="p-10">
+            <div class="group p-6 rounded-lg bg-background-light/10 dark:bg-sidebar-dark/10 border-2 border-dashed border-card-accent/30 flex items-center gap-5">
+                <div class="size-12 bg-white dark:bg-sidebar-dark rounded-lg shadow-sm flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined">map</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-card-accent uppercase tracking-widest">Nombre Registrado</span>
+                    <span class="text-xl font-bold text-sidebar-dark dark:text-text-cream italic">
+                        @Model.Nombre
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        @* Footer de Acciones - CORREGIDO *@
+        <div class="px-10 py-8 bg-background-light/20 dark:bg-sidebar-dark/30 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-card-accent/20">
+
+            @* BOTÓN VOLVER: Asegurando que sea cliqueable y apunte al controlador correcto *@
+            <a href="@Url.Action("Index", "Departamentos")"
+               class="flex items-center gap-2 text-sidebar-dark/70 dark:text-card-accent hover:text-primary dark:hover:text-text-cream transition-all font-black text-xs uppercase tracking-widest group no-underline">
+                <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span>Ver Listado</span>
+            </a>
+
+            @* BOTÓN MODIFICAR *@
+            <a href="@Url.Action("Edit", "Departamentos", new { id = Model.DepartamentoID })"
+               class="w-full sm:w-auto flex items-center justify-center gap-3 bg-primary hover:bg-sidebar-dark text-text-cream px-10 py-4 rounded-lg font-black text-xs shadow-lg shadow-primary/20 transition-all transform hover:-translate-y-1 uppercase tracking-tighter no-underline">
+                <span class="material-symbols-outlined text-lg">edit_square</span>
+                <span>Modificar Datos</span>
+            </a>
+        </div>
+    </div>
+</div>

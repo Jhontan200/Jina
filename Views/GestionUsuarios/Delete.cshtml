@@ -1,0 +1,144 @@
+﻿@model Modo_Administrador_Sistema_Belleza.ViewModels.UsuarioRegistroVM
+
+@{
+    ViewBag.Title = "Eliminar Usuario";
+    string rolOriginal = Model.Usuario.Rol ?? "Usuario";
+    string nombreRol = rolOriginal.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "Administrador" : rolOriginal;
+
+    string iniciales = $"{(Model.DatosPersonales.Nombres?.Substring(0, 1) ?? "")}{(Model.DatosPersonales.ApellidoPaterno?.Substring(0, 1) ?? "")}";
+
+    string labelClass = "text-[10px] font-black text-primary/50 uppercase tracking-[0.15em] ml-1 mb-1";
+    string displayClass = "w-full px-5 py-3 rounded-xl border border-card-accent/30 bg-white/50 text-slate-700 font-medium flex items-center gap-3 transition-all cursor-not-allowed";
+}
+
+<div class="max-w-5xl mx-auto py-12 px-6 font-display selection:bg-red-100">
+
+    @* BOTÓN CANCELAR *@
+    <div class="flex justify-end mb-8">
+        <a href="@Url.Action("Index", new { rol = Model.Usuario.Rol })" class="flex items-center gap-2 text-primary/60 hover:text-primary transition-colors font-bold text-sm group bg-white px-4 py-2 rounded-full border border-card-accent/20 shadow-sm">
+            <span class="material-symbols-outlined transition-transform group-hover:-translate-x-1">arrow_back</span>
+            Cancelar y volver
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        @* COLUMNA IZQUIERDA: TARJETA DE ELIMINACIÓN *@
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-sidebar-dark rounded-lg p-10 text-center shadow-xl relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-32 h-32 bg-red-500/10 rounded-full blur-2xl"></div>
+
+                <div class="relative">
+                    <div class="w-32 h-32 mx-auto rounded-full bg-background-light p-1 shadow-2xl mb-6">
+                        <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl font-black text-primary border-4 border-card-accent/10">
+                            @iniciales.ToUpper()
+                        </div>
+                    </div>
+                    <h2 class="text-2xl font-black text-text-cream leading-tight">@Model.DatosPersonales.Nombres</h2>
+                    <p class="text-card-accent font-bold uppercase tracking-[0.2em] text-[11px] mt-2">@nombreRol</p>
+                </div>
+
+                <div class="mt-10 pt-6 border-t border-white/10">
+                    @using (Html.BeginForm("DeleteConfirmed", "GestionUsuarios", FormMethod.Post, new { id = "formEliminar" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("id", Model.Usuario.UsuarioID)
+
+                        <button type="submit"
+                                onclick="return confirm('¿Está absolutamente seguro de eliminar este registro?')"
+                                class="flex items-center justify-center gap-2 w-full bg-primary text-text-cream py-3.5 rounded-xl font-black text-xs uppercase tracking-widest hover:bg-red-700 transition-all shadow-lg active:scale-95 border border-white/10">
+                            <span class="material-symbols-outlined text-sm">delete_forever</span>
+                            Confirmar Eliminación
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <div class="px-6 py-5 bg-red-50 rounded-lg border border-dashed border-red-200">
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-primary text-xl">warning</span>
+                    <p class="text-[11px] text-primary font-bold leading-relaxed uppercase tracking-tight">
+                        Atención: Al confirmar esta acción, se revocará de forma inmediata el acceso de este usuario al sistema.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        @* COLUMNA DERECHA: INFORMACIÓN DE REFERENCIA (ESTRUCTURA DE PERFIL) *@
+        <div class="lg:col-span-8 space-y-6">
+
+            <div class="bg-white/60 backdrop-blur-md rounded-lg p-8 border border-card-accent/30 shadow-sm relative">
+                <div class="flex items-center gap-4 mb-10">
+                    <div class="w-12 h-12 rounded-xl bg-background-light flex items-center justify-center text-primary shadow-inner">
+                        <span class="material-symbols-outlined text-2xl">visibility</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-primary leading-none uppercase tracking-tight">Resumen del Registro</h3>
+                        <p class="text-xs text-primary/40 font-bold uppercase tracking-tighter mt-1">Verifique los datos antes de proceder</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                    <div class="md:col-span-2">
+                        <label class="@labelClass">Nombre Completo</label>
+                        <div class="@displayClass">
+                            <span class="material-symbols-outlined text-card-accent">badge</span>
+                            <span class="font-bold">@Model.DatosPersonales.Nombres @Model.DatosPersonales.ApellidoPaterno @Model.DatosPersonales.ApellidoMaterno</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="@labelClass">Cédula de Identidad</label>
+                        <div class="@displayClass">
+                            <span class="material-symbols-outlined text-card-accent">fingerprint</span>
+                            <span class="font-bold">@Model.DatosPersonales.CI</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="@labelClass">WhatsApp / Teléfono</label>
+                        <div class="@displayClass">
+                            <span class="material-symbols-outlined text-card-accent">smartphone</span>
+                            <span class="font-bold">@Model.DatosPersonales.Telefono</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-background-light/10 rounded-lg p-8 border border-card-accent/20 shadow-inner">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-text-cream">
+                        <span class="material-symbols-outlined text-2xl">alternate_email</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-black text-primary leading-none uppercase tracking-tight">Cuenta de Acceso</h3>
+                        <p class="text-xs text-primary/40 font-bold uppercase tracking-tighter mt-1">Identificador en la plataforma</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-1">
+                        <label class="@labelClass">Correo Electrónico</label>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-xl border border-card-accent/20 shadow-sm">
+                            <span class="material-symbols-outlined text-primary/30 text-xl">mail</span>
+                            <span class="text-sm font-bold text-slate-700">@Model.Usuario.Correo</span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-1">
+                        <label class="@labelClass">Fecha de Registro</label>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-xl border border-card-accent/20 shadow-sm">
+                            <span class="material-symbols-outlined text-primary/30 text-xl">calendar_today</span>
+                            <span class="text-sm font-bold text-slate-700">
+                                @(Model.Usuario.FechaRegistro.HasValue
+                                    ? Model.Usuario.FechaRegistro.Value.ToString("dd/MM/yyyy")
+                                    : "No registrada")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Metodos_Pago
+
+@{
+    ViewBag.Title = "Eliminar Canal de Pago";
+}
+
+<div class="max-w-xl mx-auto pt-20 pb-24 font-display">
+    <div class="bg-white dark:bg-background-dark rounded-3xl border border-gray-100 dark:border-white/10 shadow-2xl overflow-hidden">
+
+        @* Header con los colores de tu sistema *@
+        <div class="bg-sidebar-dark p-10 text-center relative overflow-hidden">
+            @* Decoración sutil en el color primary *@
+            <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10 flex flex-col items-center gap-4">
+                <div class="size-14 rounded-2xl bg-primary/10 backdrop-blur-md flex items-center justify-center border border-primary/30 shadow-xl">
+                    <span class="material-symbols-outlined text-primary text-3xl">delete_sweep</span>
+                </div>
+                <div>
+                    <p class="text-primary/60 text-[10px] font-black uppercase tracking-[0.4em] mb-1">Confirmar Baja</p>
+                    <h2 class="text-3xl font-black text-white uppercase tracking-tighter italic">¿Remover Canal?</h2>
+                </div>
+            </div>
+        </div>
+
+        @* Body: Enfoque en el nombre *@
+    <div class="p-10 space-y-10">
+
+        <div class="text-center py-8 bg-slate-50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/5">
+            <span class="text-[9px] font-black text-gray-400 uppercase tracking-[0.3em] block mb-2">Método Seleccionado</span>
+            <h4 class="text-4xl font-black text-sidebar-dark dark:text-text-cream uppercase tracking-tight">
+                @Html.DisplayFor(model => model.Nombre)
+            </h4>
+        </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.MetodoPagoID)
+
+            @* Botonera con los colores de tu sistema *@
+            <div class="flex flex-col sm:flex-row items-center gap-4 pt-4 border-t border-gray-50 dark:border-white/5">
+                <a href="@Url.Action("Index")" class="w-full sm:w-auto px-8 py-4 text-gray-400 hover:text-primary transition-all font-black text-xs uppercase tracking-[0.15em] flex items-center justify-center gap-2 group no-underline">
+                    <span class="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">close</span>
+                    Cancelar
+                </a>
+
+                @* Botón principal usando el color sidebar-dark o primary para el peligro moderado *@
+                <button type="submit" class="w-full flex-1 px-8 py-4 bg-sidebar-dark hover:bg-primary text-white rounded-2xl font-black text-sm shadow-xl shadow-sidebar-dark/30 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3 uppercase tracking-tighter active:scale-95">
+                    <span class="material-symbols-outlined">delete_forever</span>
+                    Confirmar Eliminación
+                </button>
+            </div>
+        }
+    </div>
+    </div>
+
+    @* Footer de marca *@
+    <div class="mt-8 flex flex-col items-center opacity-20">
+        <p class="text-[9px] font-bold uppercase tracking-[0.5em] text-gray-500">Beauty System - Gestión de Canales</p>
+    </div>
+</div>

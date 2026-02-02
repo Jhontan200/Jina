@@ -1,0 +1,731 @@
+﻿@model Modo_Administrador_Sistema_Belleza.Models.Gestion_VentasVM
+
+@{
+    ViewBag.Title = "Editar Venta #" + Model.Pedido.PedidoID;
+}
+
+@* --- Estilos y Scripts --- *@
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/i18n/es.js"></script>
+
+<style>
+    /* --- CORRECCIÓN SELECT2 --- */
+    .select2-container--default .select2-selection--single {
+        background-color: #f3f4f6;
+        border: 2px solid transparent;
+        height: 50px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s;
+    }
+
+    .select2-results__option {
+        text-transform: uppercase !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        text-transform: uppercase !important;
+        font-weight: 600;
+        font-size: 0.8rem;
+        padding-left: 15px;
+    }
+
+    /* --- DIRECCIÓN --- */
+    .input-direccion-pro {
+        font-weight: 500;
+        background-color: #f9fafb !important;
+        border: 2px solid #f3f4f6 !important;
+        transition: all 0.3s ease;
+    }
+
+        .input-direccion-pro:focus {
+            border-color: #6D2932 !important;
+            background-color: #fff !important;
+            box-shadow: 0 0 0 4px rgba(109, 41, 50, 0.1);
+        }
+
+    .step-indicator.active .step-circle {
+        border-color: #6D2932;
+        background-color: #6D2932;
+    }
+
+    .step-indicator.active .material-symbols-outlined {
+        color: white;
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(0,0,0,0.05);
+        padding: 4px;
+        border-radius: 0.5rem;
+    }
+
+    .btn-disabled {
+        background-color: #fee2e2 !important;
+        color: #ef4444 !important;
+        cursor: not-allowed;
+        border: 1px solid #fecaca;
+    }
+
+    .stock-badge {
+        font-size: 9px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .img-container {
+        width: 100%;
+        height: 120px;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background-color: #f9fafb;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .img-cart-thumb {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        background: #eee;
+    }
+
+    /* Resaltado de coincidencia */
+    .highlight {
+        background-color: #6D2932;
+        color: white;
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+
+    /* Input especial para estados */
+    .select-estado {
+        background-color: #fff;
+        border: 2px solid #eee;
+        padding: 1rem;
+        border-radius: 1rem;
+        width: 100%;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="max-w-6xl mx-auto space-y-8 animate-fade-in">
+    @* --- CABECERA --- *@
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-3xl font-extrabold text-primary uppercase tracking-tighter">Editar Venta</h2>
+            <p class="text-card-accent font-medium italic text-sm">
+                Pedido N°: @Model.Pedido.PedidoID | Fecha: @(Model.Pedido.Fecha.HasValue ? Model.Pedido.Fecha.Value.ToShortDateString() : "SIN FECHA")
+            </p>
+        </div>
+        <a href="@Url.Action("Index")" class="flex items-center gap-2 bg-gray-100 p-2 px-4 rounded-full border border-gray-200 shadow-sm hover:bg-gray-200 transition-all">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            <span class="text-[10px] font-black uppercase tracking-widest">Volver al Listado</span>
+        </a>
+    </div>
+
+    @* --- INDICADOR DE PASOS --- *@
+    <div class="relative flex justify-between items-center max-w-4xl mx-auto mb-12">
+        <div class="absolute top-1/2 left-0 w-full h-0.5 bg-gray-200 -translate-y-1/2 z-0"></div>
+        <div id="progress-line" class="absolute top-1/2 left-0 h-0.5 bg-primary -translate-y-1/2 z-0 transition-all duration-500" style="width: 0%"></div>
+
+        @for (int i = 1; i <= 4; i++)
+        {
+            var label = i == 1 ? "Cliente" : i == 2 ? "Productos" : i == 3 ? "Entrega" : "Estado";
+            var icon = i == 1 ? "person_search" : i == 2 ? "inventory_2" : i == 3 ? "local_shipping" : "settings_suggest";
+
+            <div class="relative z-10 flex flex-col items-center step-indicator" data-step="@i">
+                <div class="step-circle w-12 h-12 rounded-full bg-white border-2 border-gray-200 flex items-center justify-center transition-all duration-500 shadow-xl">
+                    <span class="material-symbols-outlined text-gray-400">@icon</span>
+                </div>
+                <span class="absolute -bottom-7 text-[10px] font-black uppercase tracking-tighter text-gray-400 step-label">@label</span>
+            </div>
+        }
+    </div>
+
+    @* --- CONTENIDO DEL WIZARD --- *@
+<div class="bg-white border border-gray-200 shadow-2xl overflow-hidden min-h-[500px] flex flex-col" style="border-radius: 2rem;">
+
+    <input type="hidden" id="pedidoID" value="@Model.Pedido.PedidoID" />
+
+    @* PASO 1: CLIENTE *@
+    <div class="step-content p-8 md:p-12 space-y-6" id="step1">
+        <div class="max-w-2xl mx-auto space-y-8 text-center">
+            <span class="bg-primary/10 text-primary text-[10px] font-black px-4 py-1 rounded-full uppercase">Fase de Identificación</span>
+            <h4 class="text-2xl font-bold mt-2 uppercase">Modificar Cliente</h4>
+            <div class="w-full text-left">
+                <label class="text-xs font-bold uppercase text-gray-500 ml-2">Buscar Cliente por CI</label>
+                <select id="selectCliente" class="w-full"></select>
+            </div>
+            <div id="clienteSeleccionado" class="animate-bounce-in">
+                <div class="flex items-center justify-between p-6 bg-primary/5 border border-primary/20 rounded-2xl">
+                    <div class="flex items-center gap-4 text-left">
+                        <div class="w-14 h-14 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                            <span class="material-symbols-outlined text-3xl">account_circle</span>
+                        </div>
+                        <div>
+                            <h5 id="nombreCliente" class="text-lg font-black text-primary uppercase tracking-tight">@Model.NombreClienteCompleto</h5>
+                            <p class="text-xs font-bold text-gray-500 uppercase tracking-widest">Documento: @Model.DocumentoIdentidad</p>
+                            <input type="hidden" id="usuarioID" value="@Model.UsuarioID" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* PASO 2: PRODUCTOS *@
+    <div class="step-content hidden p-6 md:p-10" id="step2">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between bg-gray-100 p-4 rounded-2xl">
+                    <h6 class="text-xs font-black uppercase tracking-widest text-primary">Catálogo Actualizado</h6>
+                    <select id="cbCategoria" onchange="cargarProductos()" class="bg-transparent border-none text-xs font-bold focus:ring-0 uppercase">
+                        <option value="">Todas las categorías</option>
+                        @foreach (var cat in ViewBag.Categorias)
+                        {
+                            <option value="@cat.CategoriaID">@cat.Nombre.ToUpper()</option>
+                        }
+                    </select>
+                </div>
+
+                @* BUSCADOR *@
+                <div class="relative px-2 mb-4">
+                    <span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
+                    <input type="text" id="txtBuscarProducto" onkeyup="filtrarCatalogo()" placeholder="BUSCAR PRODUCTO POR NOMBRE..."
+                           class="w-full pl-10 pr-10 py-2 bg-gray-50 border-2 border-gray-100 rounded-xl text-[10px] font-bold uppercase focus:border-primary focus:ring-0 transition-all">
+                    <button type="button" onclick="limpiarBuscador()" id="btnClearSearch" class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500 hidden transition-colors">
+                        <span class="material-symbols-outlined text-sm">close</span>
+                    </button>
+                </div>
+
+                <div id="catalogo" class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto max-h-[450px] pr-2"></div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col bg-gray-50 rounded-3xl p-6 border border-gray-100 shadow-inner">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="material-symbols-outlined text-primary">shopping_bag</span>
+                    <h6 class="text-sm font-black uppercase tracking-tighter">Resumen de Edición</h6>
+                </div>
+                <div class="flex-grow overflow-y-auto max-h-[300px] mb-6">
+                    <table class="w-full">
+                        <tbody id="tbodyCarrito" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+                <div class="border-t border-dashed border-gray-300 pt-4 mt-auto">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-black uppercase text-gray-500">Nuevo Total</span>
+                        <span class="text-3xl font-black text-primary">$ <span id="lblTotal">@Model.Pedido.Total.ToString("N2")</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* PASO 3: ENTREGA *@
+    <div class="step-content hidden p-8 md:p-12" id="step3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+            @* COLUMNA IZQUIERDA: UBICACIÓN *@
+            <div class="space-y-4">
+                <h6 class="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm">map</span> Ubicación de Envío
+                </h6>
+                <div class="space-y-4">
+                    @* Departamento *@
+                    <div>
+                        <label class="text-[10px] font-black uppercase ml-2 text-gray-400">Departamento</label>
+                        @Html.DropDownList("Depto", new SelectList(ViewBag.Departamentos, "DepartamentoID", "Nombre", Model.Direccion?.Zonas?.Localidades?.Municipios?.DepartamentoID), "SELECCIONE...", new { @class = "select2-basic w-full", id = "cbDepto" })
+                        <span id="err-cbDepto" class="text-[9px] font-bold text-red-500 ml-2 uppercase"></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        @* Municipio *@
+                        <div>
+                            <label class="text-[10px] font-black uppercase ml-2 text-gray-400">Municipio</label>
+                            <select id="cbMunicipio" class="select2-basic w-full"></select>
+                            <span id="err-cbMunicipio" class="text-[9px] font-bold text-red-500 ml-2 uppercase"></span>
+                        </div>
+                        @* Localidad *@
+                        <div>
+                            <label class="text-[10px] font-black uppercase ml-2 text-gray-400">Localidad</label>
+                            <select id="cbLocalidad" class="select2-basic w-full"></select>
+                            <span id="err-cbLocalidad" class="text-[9px] font-bold text-red-500 ml-2 uppercase"></span>
+                        </div>
+                    </div>
+
+                    @* Zona *@
+                    <div>
+                        <label class="text-[10px] font-black uppercase ml-2 text-gray-400">Zona / Barrio</label>
+                        <select id="cbZona" class="select2-basic w-full"></select>
+                        <span id="err-cbZona" class="text-[9px] font-bold text-red-500 ml-2 uppercase"></span>
+                        <input type="hidden" id="zonaIdOriginal" value="@Model.Direccion.ZonaID" />
+                    </div>
+                </div>
+            </div>
+
+            @* COLUMNA DERECHA: DIRECCIÓN DETALLADA *@
+            <div class="space-y-6">
+                <h6 class="text-xs font-black uppercase tracking-widest text-primary flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm">home</span> Detalle de Domicilio
+                </h6>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        @* Calle *@
+                        <div class="md:col-span-2">
+                            <label class="text-[10px] font-black uppercase ml-2 text-gray-400">Calle o Avenida</label>
+                            <input type="text" id="txtCalle" value="@Model.Direccion.Calle_Avenida"
+                                   placeholder="Ej: Av. San Martín"
+                                   class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                            <span id="err-txtCalle" class="text-[9px] font-bold text-red-500 ml-2 uppercase"></span>
+                        </div>
+                        @* Número de Puerta *@
+                        <div>
+                            <label class="text-[10px] font-black uppercase ml-2 text-gray-400">N° Puerta</label>
+                            <input type="text" id="txtPuerta" value="@Model.Direccion.Numero_Puerta"
+                                   placeholder="Ej: 123"
+                                   class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                            <span id="err-txtPuerta" class="text-[9px] font-bold text-red-500 ml-2 uppercase"></span>
+                        </div>
+                    </div>
+
+                    @* Referencia *@
+                    <div>
+                        <label class="text-[10px] font-black uppercase ml-2 text-gray-400">Referencia (Opcional)</label>
+                        <textarea id="txtRef" rows="4"
+                                  placeholder="Ej: Portón color café, frente a la plaza..."
+                                  class="w-full p-4 bg-gray-50 border border-gray-200 rounded-3xl text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all">@Model.Direccion.Referencia</textarea>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @* PASO 4: GESTIÓN DE ESTADOS *@
+    <div class="step-content hidden p-8 md:p-12" id="step4">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-10">
+                <span class="bg-primary/10 text-primary text-[10px] font-black px-4 py-1 rounded-full uppercase">Fase Final de Gestión</span>
+                <h4 class="text-2xl font-bold mt-2 uppercase">Actualizar Estados del Pedido</h4>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                @* Estado del Pedido *@
+                <div class="space-y-4">
+                    <label class="flex items-center gap-2 text-xs font-black uppercase text-gray-500 ml-2">
+                        <span class="material-symbols-outlined text-sm">local_shipping</span> Estado del Pedido
+                    </label>
+                    <select id="selectEstadoPedido" class="select-estado">
+                        <option value="PROCESANDO" @(Model.Pedido.EstadoPedido == "PROCESANDO" ? "selected" : "")>Procesando</option>
+                        <option value="ENVIADO" @(Model.Pedido.EstadoPedido == "ENVIADO" ? "selected" : "")>Enviado</option>
+                        <option value="ENTREGADO" @(Model.Pedido.EstadoPedido == "ENTREGADO" ? "selected" : "")>Entregado</option>
+                        <option value="CANCELADO" @(Model.Pedido.EstadoPedido == "CANCELADO" ? "selected" : "")>Cancelado</option>
+                    </select>
+                </div>
+
+                @* Método de Pago *@
+                <div class="space-y-4">
+                    <label class="flex items-center gap-2 text-xs font-black uppercase text-gray-500 ml-2">
+                        <span class="material-symbols-outlined text-sm">account_balance_wallet</span> Método de Pago
+                    </label>
+                    <select id="selectMetodoPago" class="select-estado">
+                        @foreach (var mp in ViewBag.MetodosPago)
+                        {
+                            <option value="@mp.MetodoPagoID" @(Model.Pago?.MetodoPagoID == mp.MetodoPagoID ? "selected" : "")>@mp.Nombre.ToUpper()</option>
+                        }
+                    </select>
+                </div>
+
+                @* Estado de Pago *@
+                <div class="space-y-4 md:col-span-2">
+                    <label class="flex items-center gap-2 text-xs font-black uppercase text-gray-500 ml-2">
+                        <span class="material-symbols-outlined text-sm">verified</span> Estado del Pago
+                    </label>
+                    <select id="selectEstadoPago" class="select-estado">
+                        <option value="PENDIENTE" @(Model.Pago?.EstadoPago == "PENDIENTE" ? "selected" : "")>Pendiente</option>
+                        <option value="PAGADO" @(Model.Pago?.EstadoPago == "PAGADO" ? "selected" : "")>Pagado / Confirmado</option>
+                        <option value="RECHAZADO" @(Model.Pago?.EstadoPago == "RECHAZADO" ? "selected" : "")>Rechazado</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-12 p-6 bg-yellow-50 border border-yellow-200 rounded-3xl flex items-start gap-4">
+                <span class="material-symbols-outlined text-yellow-600">info</span>
+                <p class="text-[11px] font-bold text-yellow-800 uppercase leading-relaxed">
+                    Al confirmar los cambios, se actualizará el stock de los productos si ha modificado las cantidades.
+                    Asegúrese de que el estado de pago coincida con la recepción real del dinero.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    @* --- NAVEGACIÓN --- *@
+    <div class="bg-gray-50 p-6 flex justify-between items-center border-t border-gray-200">
+        <button type="button" id="btnAtras" onclick="anteriorPaso()" class="flex items-center gap-2 text-xs font-black uppercase text-gray-400 hover:text-primary transition-all invisible">
+            <span class="material-symbols-outlined text-sm">arrow_back</span> Regresar
+        </button>
+        <button type="button" id="btnSiguiente" onclick="siguientePaso()" class="bg-primary text-white px-10 py-3 rounded-full font-black uppercase text-xs shadow-lg shadow-primary/30 disabled:opacity-50 transition-all">
+            Siguiente
+        </button>
+        <button type="button" id="btnFinalizar" onclick="confirmarActualizacion()" class="hidden bg-green-600 text-white px-10 py-3 rounded-full font-black uppercase text-xs shadow-lg shadow-green-600/30 transition-all">
+            Guardar Cambios
+        </button>
+    </div>
+</div>
+</div>
+
+@section Scripts {
+    <script>
+     let currentStep = 1;
+     let carrito = [];
+     let totalGlobal = 0;
+     let productosOriginales = [];
+     const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, timerProgressBar: true });
+
+     // --- FLAGS PARA VALIDACIÓN ---
+     let calleInteracted = false;
+     let puertaInteracted = false;
+
+     $(document).ready(function () {
+         // Inicialización de Select2
+         $('.select2-basic').select2({ width: '100%', language: "es" });
+
+         // 1. CARGA INICIAL DEL CARRITO (DATOS DEL MODELO)
+         @foreach (var d in Model.Detalles)
+         {
+             <text>
+             carrito.push({
+                 ProductoID: @d.ProductoID,
+                 Nombre: "@d.Productos.Nombre",
+                 Precio: @d.PrecioUnitario.ToString().Replace(",", "."),
+                 Cantidad: @d.Cantidad,
+                 StockMax: @(d.Productos.Stock + d.Cantidad),
+                 Imagen: "@d.Productos.ImagenUrl"
+             });
+             </text>
+         }
+
+         // 2. SELECT2 CLIENTE (AJAX)
+         $('#selectCliente').select2({
+             language: "es",
+             ajax: {
+                 url: '/Ventas/BuscarCliente',
+                 dataType: 'json',
+                 delay: 250,
+                 data: params => ({ ci: params.term }),
+                 processResults: data => ({
+                     results: data.map(c => ({
+                         id: c.UsuarioID,
+                         text: `${c.NombreCompleto} (CI: ${c.CI})`.toUpperCase(),
+                         nombre: c.NombreCompleto
+                     }))
+                 })
+             },
+             placeholder: 'CAMBIAR CLIENTE...',
+             minimumInputLength: 1
+         }).on('select2:select', function (e) {
+             seleccionarCliente(e.params.data.id, e.params.data.nombre);
+         });
+
+         // 3. LÓGICA DE COMBOS CASCADA (ESTILO CREATE)
+         $('#cbDepto').change(function () {
+             cargarCombo('/Ventas/ObtenerMunicipios', { departamentoId: $(this).val() }, '#cbMunicipio');
+             validarCampoUnico("cbDepto");
+         });
+         $('#cbMunicipio').change(function () {
+             cargarCombo('/Ventas/ObtenerLocalidades', { municipioId: $(this).val() }, '#cbLocalidad');
+             validarCampoUnico("cbMunicipio");
+         });
+         $('#cbLocalidad').change(function () {
+             cargarCombo('/Ventas/ObtenerZonas', { localidadId: $(this).val() }, '#cbZona');
+             validarCampoUnico("cbLocalidad");
+         });
+         $('#cbZona').change(function () {
+             validarCampoUnico("cbZona");
+         });
+
+         // 4. INPUTS DE DIRECCIÓN
+         $('#txtCalle').on('blur input', function () {
+             calleInteracted = true;
+             validarCampoUnico("txtCalle");
+         });
+         $('#txtPuerta').on('blur input', function () {
+             puertaInteracted = true;
+             validarCampoUnico("txtPuerta");
+         });
+
+         // 5. CARGA DE UBICACIÓN ACTUAL (PARA EDICIÓN)
+         const depIni = $("#cbDepto").val();
+         if(depIni) {
+             // Se cargan en cadena para preseleccionar lo que ya existe
+             cargarCombo('/Ventas/ObtenerMunicipios', { departamentoId: depIni }, '#cbMunicipio', @(Model.Direccion?.Zonas?.Localidades?.MunicipioID ?? 0), () => {
+                 cargarCombo('/Ventas/ObtenerLocalidades', { municipioId: $('#cbMunicipio').val() }, '#cbLocalidad', @(Model.Direccion?.Zonas?.LocalidadID ?? 0), () => {
+                     cargarCombo('/Ventas/ObtenerZonas', { localidadId: $('#cbLocalidad').val() }, '#cbZona', @(Model.Direccion?.ZonaID ?? 0), () => {
+                         validarPasoActual();
+                     });
+                 });
+             });
+         }
+
+         cargarProductos();
+         renderCarrito();
+         updateWizardUI();
+     });
+
+     // --- FUNCIONES DE VALIDACIÓN VISUAL (ESTILO CREATE) ---
+     function mostrarError(idCampo, mensaje) {
+         const contenedor = $(`#err-${idCampo}`);
+         const input = $(`#${idCampo}`);
+         if (mensaje) {
+             contenedor.text(mensaje);
+             input.next('.select2-container').find('.select2-selection').css('border-color', '#ef4444');
+             if (input.is('input')) input.css('border-color', '#ef4444');
+         } else {
+             contenedor.text("");
+             input.next('.select2-container').find('.select2-selection').css('border-color', '');
+             if (input.is('input')) input.css('border-color', '');
+         }
+     }
+
+     function validarCampoUnico(id) {
+         const el = $(`#${id}`);
+         const val = el.val();
+         if (id.startsWith('cb')) {
+             if (!el.prop('disabled') && (!val || val === "")) mostrarError(id, "Seleccione una opción");
+             else mostrarError(id, "");
+         }
+         if (id === "txtCalle" && calleInteracted) {
+             if (val.trim().length < 3) mostrarError(id, "Mínimo 3 caracteres");
+             else mostrarError(id, "");
+         }
+         if (id === "txtPuerta" && puertaInteracted) {
+             if (val.trim() === "") mostrarError(id, "Ingrese N° puerta");
+             else mostrarError(id, "");
+         }
+         validarPasoActual();
+     }
+
+     function validarPaso3Completo() {
+         let esValido = true;
+         calleInteracted = true; puertaInteracted = true;
+         ["cbDepto", "cbMunicipio", "cbLocalidad", "cbZona", "txtCalle", "txtPuerta"].forEach(id => {
+             const el = $(`#${id}`);
+             if (!el.val() || el.val().trim() === "") {
+                 mostrarError(id, "Campo requerido");
+                 esValido = false;
+             } else { mostrarError(id, ""); }
+         });
+         return esValido;
+     }
+
+     // --- CATÁLOGO Y PRODUCTOS ---
+     function cargarProductos() {
+         $("#txtBuscarProducto").val(""); $("#btnClearSearch").addClass("hidden");
+         $.get("/Ventas/ObtenerProductos", { categoriaId: $('#cbCategoria').val() }, function (data) {
+             productosOriginales = data;
+             renderizarCatalogo(data);
+         });
+     }
+
+     function renderizarCatalogo(data) {
+         let html = "";
+         data.forEach(p => {
+             const agotado = p.Stock <= 0;
+             const rutaImg = (p.ImagenUrl && p.ImagenUrl.trim() !== "") ? p.ImagenUrl : "https://via.placeholder.com/300?text=Sin+Imagen";
+             html += `
+                <div class="product-item bg-white p-4 rounded-2xl border border-gray-100 shadow-sm" data-id="${p.ProductoID}">
+                    <div class="img-container"><img src="${rutaImg}" class="product-img"></div>
+                    <div class="flex justify-between items-start mb-2">
+                        <h6 class="product-name text-[10px] font-black uppercase w-2/3 leading-tight">${p.NombreProducto}</h6>
+                        <span class="stock-badge ${agotado ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">${agotado ? 'Sin Stock' : 'Stock: ' + p.Stock}</span>
+                    </div>
+                    <p class="text-primary font-black mb-4 text-lg">$ ${p.Precio.toFixed(2)}</p>
+                    <button type="button" ${agotado ? 'disabled' : ''} onclick="agregarCarrito(${p.ProductoID}, '${p.NombreProducto}', ${p.Precio}, ${p.Stock}, '${rutaImg}')"
+                        class="w-full py-2 rounded-xl text-[10px] font-black uppercase transition-all ${agotado ? 'btn-disabled' : 'bg-gray-100 hover:bg-primary hover:text-white'}">
+                        Añadir</button>
+                </div>`;
+         });
+         $("#catalogo").html(html || '<p class="text-center w-full uppercase text-xs font-bold py-10">Sin resultados.</p>');
+     }
+
+     function filtrarCatalogo() {
+         const busqueda = $("#txtBuscarProducto").val().toUpperCase();
+         if (busqueda.length > 0) $("#btnClearSearch").removeClass("hidden"); else $("#btnClearSearch").addClass("hidden");
+         $(".product-item").each(function() {
+             const item = $(this);
+             const h6 = item.find(".product-name");
+             const prod = productosOriginales.find(p => p.ProductoID == item.data("id"));
+             if(!prod) return;
+             const nombreOriginal = prod.NombreProducto.toUpperCase();
+             if (nombreOriginal.includes(busqueda)) {
+                 item.show();
+                 if (busqueda.length > 0) {
+                     const regex = new RegExp(`(${busqueda})`, "gi");
+                     h6.html(nombreOriginal.replace(regex, '<span class="highlight">$1</span>'));
+                 } else h6.text(nombreOriginal);
+             } else item.hide();
+         });
+     }
+
+     function limpiarBuscador() {
+         $("#txtBuscarProducto").val(""); $("#btnClearSearch").addClass("hidden");
+         $(".product-item").show().each(function() {
+             const id = $(this).data("id");
+             const p = productosOriginales.find(x => x.ProductoID == id);
+             if (p) $(this).find(".product-name").text(p.NombreProducto.toUpperCase());
+         });
+     }
+
+     // --- CARRITO ---
+     function agregarCarrito(id, nombre, precio, stockMax, img) {
+         let item = carrito.find(x => x.ProductoID === id);
+         if (item) {
+             if (item.Cantidad < stockMax) {
+                 item.Cantidad++;
+                 Toast.fire({ icon: 'success', title: `Agregado: ${nombre} (${item.Cantidad})` });
+             } else { Swal.fire('Atención', 'No hay más stock.', 'warning'); return; }
+         } else {
+             carrito.push({ ProductoID: id, Nombre: nombre, Precio: precio, Cantidad: 1, StockMax: stockMax, Imagen: img });
+             Toast.fire({ icon: 'success', title: `Añadido: ${nombre}` });
+         }
+         renderCarrito();
+     }
+
+     function renderCarrito() {
+         let html = ""; totalGlobal = 0;
+         carrito.forEach((p, i) => {
+             let sub = p.Precio * p.Cantidad; totalGlobal += sub;
+             html += `<tr class="border-b border-gray-100">
+                <td class="py-4"><div class="flex items-center gap-3"><img src="${p.Imagen}" class="img-cart-thumb">
+                <div><p class="text-[10px] font-black uppercase">${p.Nombre}</p>
+                <div class="qty-control mt-2 w-max">
+                    <button type="button" onclick="cambiarCant(${i},-1)" class="p-1"><span class="material-symbols-outlined text-sm">remove_circle</span></button>
+                    <span class="text-xs font-bold px-2">${p.Cantidad}</span>
+                    <button type="button" onclick="cambiarCant(${i},1)" class="p-1"><span class="material-symbols-outlined text-sm">add_circle</span></button>
+                </div></div></div></td>
+                <td class="text-right"><span class="text-xs font-black text-primary">$ ${sub.toFixed(2)}</span>
+                <button type="button" onclick="eliminarDelCarrito(${i})" class="text-red-500 ml-2"><span class="material-symbols-outlined text-sm">delete</span></button></td></tr>`;
+         });
+         $("#tbodyCarrito").html(html || '<tr><td colspan="2" class="text-center py-4 text-gray-400">Carrito vacío</td></tr>');
+         $("#lblTotal").text(totalGlobal.toFixed(2));
+         validarPasoActual();
+     }
+
+     function eliminarDelCarrito(i) {
+         carrito.splice(i, 1);
+         renderCarrito();
+     }
+
+     function cambiarCant(i, delta) {
+         let item = carrito[i];
+         if (delta > 0 && item.Cantidad >= item.StockMax) { Toast.fire({ icon: 'warning', title: 'Máximo stock' }); return; }
+         item.Cantidad += delta; if (item.Cantidad <= 0) carrito.splice(i, 1);
+         renderCarrito();
+     }
+
+     // --- NAVEGACIÓN ---
+     function updateWizardUI() {
+         $('.step-content').addClass('hidden'); $(`#step${currentStep}`).removeClass('hidden');
+         $('.step-indicator').removeClass('active').each(function () { if ($(this).data('step') === currentStep) $(this).addClass('active'); });
+         $('#progress-line').css('width', `${((currentStep - 1) / 3) * 100}%`);
+         $('#btnAtras').toggleClass('invisible', currentStep === 1);
+         $('#btnSiguiente').toggleClass('hidden', currentStep === 4);
+         $('#btnFinalizar').toggleClass('hidden', currentStep !== 4);
+         validarPasoActual();
+     }
+
+     function siguientePaso() {
+         if (currentStep === 1 && $("#usuarioID").val() === "") { Toast.fire({ icon: 'warning', title: 'Seleccione un cliente' }); return; }
+         if (currentStep === 2 && carrito.length === 0) { Toast.fire({ icon: 'warning', title: 'Carrito vacío' }); return; }
+         if (currentStep === 3) {
+             if (!validarPaso3Completo()) { Toast.fire({ icon: 'error', title: 'Complete los campos requeridos' }); return; }
+         }
+         currentStep++; updateWizardUI();
+     }
+
+     function anteriorPaso() { currentStep--; updateWizardUI(); }
+
+     function validarPasoActual() {
+         let v = false;
+         if (currentStep === 1) v = $("#usuarioID").val() !== "";
+         if (currentStep === 2) v = carrito.length > 0;
+         if (currentStep === 3) {
+             v = $("#cbZona").val() !== "" && $("#cbZona").val() !== null &&
+                 $("#txtCalle").val().trim().length >= 3 &&
+                 $("#txtPuerta").val().trim() !== "";
+         }
+         if (currentStep === 4) v = true;
+         $('#btnSiguiente').prop('disabled', !v).css('opacity', v ? '1' : '0.5');
+     }
+
+     function seleccionarCliente(id, n) { $("#usuarioID").val(id); $("#nombreCliente").text(n.toUpperCase()); validarPasoActual(); }
+
+     // --- COMBO HELPER CON PRESELECCIÓN ---
+     function cargarCombo(url, params, target, preselect = 0, callback = null) {
+         $(target).prop('disabled', true).empty().append('<option>Cargando...</option>');
+         $.get(url, params, function (data) {
+             let h = '<option value="">SELECCIONE...</option>';
+             data.forEach(x => {
+                 let id = x.MunicipioID || x.LocalidadID || x.ZonaID;
+                 let text = (x.NombreMunicipio || x.Nombre || x.NombreZona).toUpperCase();
+                 h += `<option value="${id}" ${id == preselect ? 'selected' : ''}>${text}</option>`;
+             });
+             $(target).html(h).prop('disabled', false).trigger('change');
+             if (callback) callback();
+             validarPasoActual();
+         });
+     }
+
+     // --- FINALIZACIÓN ---
+     function confirmarActualizacion() {
+         Swal.fire({
+             title: '¿Guardar Cambios?',
+             text: "Se actualizará la información del pedido.",
+             icon: 'question',
+             showCancelButton: true,
+             confirmButtonColor: '#6D2932',
+             confirmButtonText: 'SÍ, ACTUALIZAR'
+         }).then(r => { if (r.isConfirmed) enviarDatosEdicion(); });
+     }
+
+     function enviarDatosEdicion() {
+         Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+         const payload = {
+             PedidoID: $("#pedidoID").val(),
+             UsuarioID: $("#usuarioID").val(),
+             EstadoPedido: $("#selectEstadoPedido").val(),
+             ZonaID: $("#cbZona").val(),
+             Calle_Avenida: $("#txtCalle").val(),
+             Numero_Puerta: $("#txtPuerta").val(),
+             Referencia: $("#txtRef").val(),
+             MetodoPagoID: $("#selectMetodoPago").val(),
+             EstadoPago: $("#selectEstadoPago").val(),
+             Carrito: carrito
+         };
+         $.post("/Ventas/ActualizarVenta", payload, res => {
+             if (res.success) Swal.fire('Éxito', 'Pedido actualizado.', 'success').then(() => window.location.href = "/Ventas/Index");
+             else Swal.fire('Error', res.mensaje, 'error');
+         });
+     }
+    </script>
+}
